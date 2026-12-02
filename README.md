@@ -8,6 +8,7 @@
 > - **Chưa test trên mọi bản Office**: bản bản quyền, bản lậu, bản cũ… có thể chạy lỗi.
 > - Làm cho **mục đích cá nhân**. **Không chịu trách nhiệm** nếu có lỗi hay bất kỳ vấn đề gì: bị bắt lỗi khi dùng, Office tự nhiên lỗi lúc đang cần…
 > - **Nếu muốn dùng thì gần tới ngày thi hãy clone và cài lại**, vì lúc đó chắc đã được cập nhật.
+> - **Dùng thì nhớ cài và test trước** trên máy của mình cho chắc chạy được, đừng để tới lúc cần mới cài.
 > - Ai hiểu rõ mình đang làm gì thì cứ tham khảo và dùng. Còn mình thì mình dùng :))
 
 ## Demo dịch
