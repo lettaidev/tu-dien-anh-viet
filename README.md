@@ -4,13 +4,17 @@
 > ## ⚠️ LƯU Ý: CHỈ ĐỂ THAM KHẢO – DÙNG THÌ TỰ CHỊU TRÁCH NHIỆM
 > - Cài thử thôi nhé , gần thi thì cài lại. Đang update thuật toán.
 > - **Mới code xong, chưa test hết các trường hợp**, nên dễ lỗi.
-> - Dịch **100% dựa trên từ điển + Word**: **không model, không Internet, không AI**. Vì không phải mô hình được huấn luyện nên **dịch sẽ hơi ngu và vẫn sai nghĩa** ở nhiều chỗ. Chỉ hợp với ai cần đọc hiểu đại ý, kiểu như mình.
+> - Dịch **100% dựa trên từ điển + Word**: **không model, không Internet, không AI**. Vì không phải mô hình được huấn luyện nên **dịch sẽ hơi ngu và vẫn sai nghĩa** ở nhiều chỗ. Chỉ hợp với ai cần đọc hiểu đại ý. Hiểu ý thì vẫn ngon nhé , nhớ có chút tiếng anh chuyên nghành ví dụ như mấy từ kiểu "handle requests" , response ...vv thì hiểu thôi. 
+> - Lúc dịch thì nhớ nhìn cả tiếng anh nhé , tức là nhìn cả anh cả việt thì cải thiện được tính chính xác khá cao.
+> - Éc đã cố tối ưu nhưng nó vẫn dịch nhiều câu khá ngu, nếu dịch theo case study , để hiểu đề thì vẫn khá tốt. Còn dịch như tả cảnh thì **mơ hồ , hơi ngu tí :v** vì bản chất nó là word by word kèm theo thuật toán  . Đã thử tìm cách chạy model dịch ở word nhưng ko đc , kiểu gì cũng cần 1 cái back end python để chạy model , mà cái này thì sợ vi phạm quy chế thi. Hoặc do ngu chưa tìm ra :v. 
 > - **Chưa test trên mọi bản Office**: bản bản quyền, bản lậu, bản cũ… có thể chạy lỗi.
-> - Làm cho **mục đích cá nhân**. **Không chịu trách nhiệm** nếu có lỗi hay bất kỳ vấn đề gì: bị bắt lỗi khi dùng, Office tự nhiên lỗi lúc đang cần…
-> - **Nếu muốn dùng thì gần tới ngày thi hãy clone và cài lại**, vì lúc đó chắc đã được cập nhật.
-> - **Dùng thì nhớ cài và test trước** trên máy của mình cho chắc chạy được, đừng để tới lúc cần mới cài.
-> - Ai hiểu rõ mình đang làm gì thì cứ tham khảo và dùng. Còn mình thì mình dùng :))
-
+> - Làm cho **mục đích cá nhân**. **Không chịu trách nhiệm** nếu có lỗi hay bất kỳ vấn đề gì: bị bắt lỗi khi dùng, Office tự nhiên lỗi lúc đang thi .....
+> - **Nếu muốn dùng thì gần tới ngày thi hãy clone và cài lại**, vì lúc đó có thể đã update thêm thuật toán dịch. 
+> - **Dùng thì nhớ cài và test trước** trên máy của mình cho chắc chạy được,để tới lúc thi mới cài thì khó :v
+> - Ai hiểu rõ mình đang làm gì thì cứ tham khảo và dùng. Còn cái repo này mình làm mục đích mình  dùng.
+> - À còn có mấy cái phím tắt đó , không biết nó có ảnh hưởng gì tới PEA client không , vì không debug đc. Vì thế nên nếu muốn an toàn hơn thì có thể chọn đoạn văn bản rồi alt+f8 sẽ hiện menu để dịch. 
+> - Từ điển tầm gần 400k từ thế nên không biết máy yếu có sao không :))) 
+> - Readme gen bừa nên khá lung tung. 
 ## Demo dịch
 
 Bôi đen đoạn tiếng Anh → `Ctrl+Alt+Shift+D` → bản dịch (chữ xanh, in nghiêng) chèn ngay dưới đoạn gốc:
