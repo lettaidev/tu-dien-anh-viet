@@ -96,3 +96,6 @@ external/
 
 # Git worktrees (local development only)
 worktrees/
+
+# Regression run output (TuDienAnhViet KiemTraDich)
+ket-qua-kiem-tra.txt
