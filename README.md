@@ -2,7 +2,7 @@
 
 > [!CAUTION]
 > ## ⚠️ LƯU Ý: CHỈ ĐỂ THAM KHẢO – DÙNG THÌ TỰ CHỊU TRÁCH NHIỆM
->
+> - Cài thử thôi nhé , gần thi thì cài lại. Đang update thuật toán.
 > - **Mới code xong, chưa test hết các trường hợp**, nên dễ lỗi.
 > - Dịch **100% dựa trên từ điển + Word**: **không model, không Internet, không AI**. Vì không phải mô hình được huấn luyện nên **dịch sẽ hơi ngu và vẫn sai nghĩa** ở nhiều chỗ. Chỉ hợp với ai cần đọc hiểu đại ý, kiểu như mình.
 > - **Chưa test trên mọi bản Office**: bản bản quyền, bản lậu, bản cũ… có thể chạy lỗi.
