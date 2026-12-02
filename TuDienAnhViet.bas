@@ -13,10 +13,13 @@ Attribute VB_Name = "TuDienAnhViet"
 '
 ' Cac macro dung duoc:
 '   TraTu          - tra tu / cum tu dang chon (hoac tu tai con tro)
-'   DichVanBan     - dich vung chon (hoac ca tai lieu), ra tai lieu moi
+'   DichVanBan     - dich doan dang chon (hoac doan tai con tro) va chen
+'                    ban dich ngay ben duoi tung doan (Ctrl+Z de hoan tac)
+'   DichCaTaiLieu  - dich ca tai lieu ra tai lieu moi (song ngu)
+'   XoaBanDich     - xoa moi ban dich da chen trong tai lieu
 '   ChuThichTu     - gan comment nghia vao tu dang chon
 '   BangTuVung     - lap bang tu vung cho vung chon / ca tai lieu
-'   CaiDatPhimTat  - gan phim tat Ctrl+Alt+Shift + T / D / C / B
+'   CaiDatPhimTat  - gan phim tat Ctrl+Alt+Shift + T / D / A / X / C / B
 '   NapLaiTuDien   - nap lai cac file tu dien (sau khi sua file)
 '
 ' Cach dich: tach tu -> ghep cum tu co trong tu dien -> dua ve dang goc
@@ -30,7 +33,12 @@ Option Explicit
 Private Const DUONG_DAN_TU_DIEN As String = "D:\Users\Ngovietduc\Documents\tu-dien-anh-viet-raw\anh-viet.tsv"
 Private Const TEN_FILE_NGHIA As String = "anh-viet-nghia.tsv"
 Private Const TEN_FILE_BO_SUNG As String = "bo-sung.tsv"
-Private Const HIEN_BAN_GOC As Boolean = True   ' hien cau goc tren ban dich
+Private Const HIEN_BAN_GOC As Boolean = True   ' DichCaTaiLieu: hien cau goc tren ban dich
+' Cach hien ban dich khi chay DichVanBan:
+'   1 = chen ngay duoi tung doan (mac dinh)
+'   2 = hien trong hop thoai truoc, hoi co chen hay khong
+Private Const CACH_HIEN_BAN_DICH As Long = 1
+Private Const TEN_KIEU_BAN_DICH As String = "B\u1EA3n d\u1ECBch Anh-Vi\u1EC7t"   ' ten kieu doan ban dich
 Private Const CUM_TOI_DA As Long = 5           ' so tu toi da cua 1 cum tu
 '--------------------------------------------------------------------
 
@@ -108,11 +116,32 @@ Public Sub TraTu()
     If LCase$(tuGoc) <> ChuanHoa(tu) Then
         nd = "(" & tu & VN(" \u2192 d\u1EA1ng g\u1ED1c: ") & tuGoc & ")" & vbCrLf & vbCrLf & nd
     End If
-    nd = nd & vbCrLf & vbCrLf & VN("M\u1EDF b\u1EA3n \u0111\u1EA7y \u0111\u1EE7 (v\u00ED d\u1EE5, th\u00E0nh ng\u1EEF) trong t\u00E0i li\u1EC7u m\u1EDBi?")
-    If HopThoai(nd, MB_YESNO Or MB_ICONINFO) = IDYES Then HienDayDu def
+    nd = nd & vbCrLf & vbCrLf & VN("Xem b\u1EA3n \u0111\u1EA7y \u0111\u1EE7 (v\u00ED d\u1EE5, th\u00E0nh ng\u1EEF)?")
+    If HopThoai(nd, MB_YESNO Or MB_ICONINFO) = IDYES Then XemDayDu def
 End Sub
 
 Public Sub DichVanBan()
+    Dim nguon As Range
+    If Not NapTuDien() Then Exit Sub
+    If Not mCoFileNghia Then
+        HopThoai VN("Thi\u1EBFu file ") & TEN_FILE_NGHIA & VN(" (ngh\u0129a ng\u1EAFn \u0111\u1EC3 d\u1ECBch). H\u00E3y \u0111\u1EB7t file n\u00E0y c\u00F9ng th\u01B0 m\u1EE5c v\u1EDBi anh-viet.tsv r\u1ED3i ch\u1EA1y NapLaiTuDien."), MB_ICONWARN
+        Exit Sub
+    End If
+    ' Khong boi den: dich doan dang dat con tro
+    If Selection.Start = Selection.End Then
+        Set nguon = Selection.Paragraphs(1).Range
+    Else
+        Set nguon = Selection.Range
+    End If
+    If CACH_HIEN_BAN_DICH = 2 Then
+        DichHopThoai nguon
+    Else
+        ChenBanDich nguon
+    End If
+End Sub
+
+' Dich ca tai lieu ra tai lieu moi (song ngu)
+Public Sub DichCaTaiLieu()
     Dim docKQ As Document, nguon As Range, p As Paragraph, r As Range
     Dim txt As String, dem As Long, tong As Long
     If Not NapTuDien() Then Exit Sub
@@ -120,21 +149,15 @@ Public Sub DichVanBan()
         HopThoai VN("Thi\u1EBFu file ") & TEN_FILE_NGHIA & VN(" (ngh\u0129a ng\u1EAFn \u0111\u1EC3 d\u1ECBch). H\u00E3y \u0111\u1EB7t file n\u00E0y c\u00F9ng th\u01B0 m\u1EE5c v\u1EDBi anh-viet.tsv r\u1ED3i ch\u1EA1y NapLaiTuDien."), MB_ICONWARN
         Exit Sub
     End If
-    If Selection.Start <> Selection.End Then
-        Set nguon = Selection.Range
-    Else
-        Set nguon = ActiveDocument.Content
-    End If
+    Set nguon = ActiveDocument.Content
     tong = nguon.Paragraphs.Count
     Application.ScreenUpdating = False
     Set docKQ = Documents.Add
     ThemDong docKQ, VN("B\u1EA3n d\u1ECBch theo t\u1EEB \u0111i\u1EC3n Anh - Vi\u1EC7t (d\u1ECBch m\u00E1y theo t\u1EEB, ch\u1EC9 \u0111\u1EC3 tham kh\u1EA3o)"), 10
     For Each p In nguon.Paragraphs
         Set r = p.Range.Duplicate
-        If r.Start < nguon.Start Then r.Start = nguon.Start
-        If r.End > nguon.End Then r.End = nguon.End
         txt = LamSachDoan(r.Text)
-        If Len(Trim$(txt)) > 0 Then
+        If Len(Trim$(txt)) > 0 And Not LaDoanBanDich(p) Then
             If HIEN_BAN_GOC Then ThemDong docKQ, txt, 8
             ThemDong docKQ, DichCau(txt), 9
         End If
@@ -148,6 +171,150 @@ Public Sub DichVanBan()
     Selection.HomeKey Unit:=6
     Application.ScreenUpdating = True
     Application.StatusBar = VN("\u0110\u00E3 d\u1ECBch xong ") & dem & VN(" \u0111o\u1EA1n.")
+End Sub
+
+' Xoa moi doan ban dich da chen (kieu "Ban dich Anh-Viet") trong tai lieu
+Public Sub XoaBanDich()
+    Dim doc As Object, st As Object, r As Object, dem As Long, gioiHan As Long
+    Set doc = ActiveDocument
+    On Error Resume Next
+    Set st = doc.Styles(VN(TEN_KIEU_BAN_DICH))
+    On Error GoTo 0
+    If st Is Nothing Then
+        HopThoai VN("T\u00E0i li\u1EC7u n\u00E0y ch\u01B0a c\u00F3 b\u1EA3n d\u1ECBch n\u00E0o \u0111\u01B0\u1EE3c ch\u00E8n.")
+        Exit Sub
+    End If
+    BatDauHoanTac VN("X\u00F3a b\u1EA3n d\u1ECBch Anh-Vi\u1EC7t")
+    Application.ScreenUpdating = False
+    Set r = doc.Content
+    With r.Find
+        .ClearFormatting
+        .Text = ""
+        .Style = st
+        .Format = True
+        .Forward = True
+        .Wrap = 0
+    End With
+    gioiHan = doc.Paragraphs.Count + 10
+    Do While r.Find.Execute
+        r.Delete
+        dem = dem + 1
+        If dem > gioiHan Then Exit Do
+        r.Collapse 0
+    Loop
+    Application.ScreenUpdating = True
+    KetThucHoanTac
+    Application.StatusBar = VN("\u0110\u00E3 x\u00F3a ") & dem & VN(" kh\u1ED1i b\u1EA3n d\u1ECBch.")
+End Sub
+
+' Chen ban dich ngay duoi tung doan cua vung chon
+Private Sub ChenBanDich(ByVal nguon As Object)
+    Dim ps() As Object, n As Long, i As Long, p As Object, r As Object
+    Dim txt As String, dich As String, st As Object
+    n = 0
+    ReDim ps(1 To nguon.Paragraphs.Count)
+    For Each p In nguon.Paragraphs
+        If Not LaDoanBanDich(p) Then
+            n = n + 1
+            Set ps(n) = p
+        End If
+    Next
+    If n = 0 Then Exit Sub
+    Set st = KieuBanDich(nguon.Document)
+    BatDauHoanTac VN("D\u1ECBch Anh-Vi\u1EC7t")
+    Application.ScreenUpdating = False
+    ' Chen tu doan cuoi len doan dau de vi tri cac doan truoc khong bi xe dich
+    For i = n To 1 Step -1
+        Set r = ps(i).Range.Duplicate
+        If r.Start < nguon.Start Then r.Start = nguon.Start
+        If r.End > nguon.End Then r.End = nguon.End
+        txt = LamSachDoan(r.Text)
+        If Len(Trim$(txt)) > 0 Then
+            dich = DichCau(txt)
+            Set r = ps(i).Range.Duplicate
+            r.MoveEnd 1, -1
+            r.Collapse 0
+            r.InsertAfter vbCr & dich
+            r.MoveStart 1, 1
+            On Error Resume Next
+            r.ListFormat.RemoveNumbers
+            r.Style = st
+            On Error GoTo 0
+        End If
+        If i Mod 20 = 0 Then
+            Application.StatusBar = VN("\u0110ang d\u1ECBch \u0111o\u1EA1n ") & (n - i + 1) & " / " & n
+            DoEvents
+        End If
+    Next
+    Application.ScreenUpdating = True
+    KetThucHoanTac
+    Application.StatusBar = VN("\u0110\u00E3 ch\u00E8n b\u1EA3n d\u1ECBch cho ") & n & VN(" \u0111o\u1EA1n. Nh\u1EA5n Ctrl+Z \u0111\u1EC3 ho\u00E0n t\u00E1c, ho\u1EB7c ch\u1EA1y XoaBanDich \u0111\u1EC3 x\u00F3a h\u1EBFt.")
+End Sub
+
+' Kieu doan van cho ban dich (tao 1 lan trong moi tai lieu)
+Private Function KieuBanDich(ByVal doc As Object) As Object
+    Dim st As Object, ten As String
+    ten = VN(TEN_KIEU_BAN_DICH)
+    On Error Resume Next
+    Set st = doc.Styles(ten)
+    On Error GoTo 0
+    If st Is Nothing Then
+        Set st = doc.Styles.Add(ten, 1)            ' 1 = kieu doan van
+        On Error Resume Next
+        st.BaseStyle = doc.Styles(-1).NameLocal    ' -1 = Normal
+        st.Font.Italic = True
+        st.Font.Color = RGB(31, 78, 121)
+        st.ParagraphFormat.SpaceBefore = 0
+        st.ParagraphFormat.SpaceAfter = 8
+        On Error GoTo 0
+    End If
+    Set KieuBanDich = st
+End Function
+
+Private Function LaDoanBanDich(ByVal p As Object) As Boolean
+    On Error Resume Next
+    LaDoanBanDich = (p.Style.NameLocal = VN(TEN_KIEU_BAN_DICH))
+End Function
+
+' Gop cac thay doi thanh 1 buoc hoan tac (Word 2010 tro len)
+Private Sub BatDauHoanTac(ByVal ten As String)
+    On Error Resume Next
+    Application.UndoRecord.StartCustomRecord ten
+End Sub
+
+Private Sub KetThucHoanTac()
+    On Error Resume Next
+    Application.UndoRecord.EndCustomRecord
+End Sub
+
+' Hien ban dich trong hop thoai; Yes = chen xuong duoi
+Private Sub DichHopThoai(ByVal nguon As Object)
+    Dim goc As String, dich As String, nd As String
+    GomBanDich nguon, goc, dich
+    If Len(dich) = 0 Then Exit Sub
+    nd = dich
+    If Len(nd) > 2500 Then nd = Left$(nd, 2500) & " ..."
+    nd = nd & vbCrLf & vbCrLf & VN("Ch\u00E8n b\u1EA3n d\u1ECBch xu\u1ED1ng d\u01B0\u1EDBi \u0111o\u1EA1n \u0111\u00E3 ch\u1ECDn?")
+    If HopThoai(nd, MB_YESNO Or MB_ICONINFO) = IDYES Then ChenBanDich nguon
+End Sub
+
+' Dich tung doan cua vung chon, tra ve ban goc va ban dich (moi doan 1 dong)
+Private Sub GomBanDich(ByVal nguon As Object, ByRef goc As String, ByRef dich As String)
+    Dim p As Object, r As Object, txt As String
+    goc = "": dich = ""
+    For Each p In nguon.Paragraphs
+        If Not LaDoanBanDich(p) Then
+            Set r = p.Range.Duplicate
+            If r.Start < nguon.Start Then r.Start = nguon.Start
+            If r.End > nguon.End Then r.End = nguon.End
+            txt = LamSachDoan(r.Text)
+            If Len(Trim$(txt)) > 0 Then
+                If Len(goc) > 0 Then goc = goc & vbCrLf: dich = dich & vbCrLf
+                goc = goc & txt
+                dich = dich & DichCau(txt)
+            End If
+        End If
+    Next
 End Sub
 
 Public Sub ChuThichTu()
@@ -244,10 +411,14 @@ Public Sub CaiDatPhimTat()
     KeyBindings.Add wdKeyCategoryMacro, "TuDienAnhViet.DichVanBan", BuildKeyCode(wdKeyControl, wdKeyAlt, wdKeyShift, wdKeyD)
     KeyBindings.Add wdKeyCategoryMacro, "TuDienAnhViet.ChuThichTu", BuildKeyCode(wdKeyControl, wdKeyAlt, wdKeyShift, wdKeyC)
     KeyBindings.Add wdKeyCategoryMacro, "TuDienAnhViet.BangTuVung", BuildKeyCode(wdKeyControl, wdKeyAlt, wdKeyShift, wdKeyB)
+    KeyBindings.Add wdKeyCategoryMacro, "TuDienAnhViet.DichCaTaiLieu", BuildKeyCode(wdKeyControl, wdKeyAlt, wdKeyShift, wdKeyA)
+    KeyBindings.Add wdKeyCategoryMacro, "TuDienAnhViet.XoaBanDich", BuildKeyCode(wdKeyControl, wdKeyAlt, wdKeyShift, wdKeyX)
     NormalTemplate.Save
     HopThoai VN("\u0110\u00E3 g\u00E1n ph\u00EDm t\u1EAFt:") & vbCrLf & _
         "Ctrl+Alt+Shift+T : " & VN("Tra t\u1EEB") & vbCrLf & _
-        "Ctrl+Alt+Shift+D : " & VN("D\u1ECBch v\u0103n b\u1EA3n") & vbCrLf & _
+        "Ctrl+Alt+Shift+D : " & VN("D\u1ECBch \u0111o\u1EA1n \u0111ang ch\u1ECDn (ch\u00E8n b\u00EAn d\u01B0\u1EDBi)") & vbCrLf & _
+        "Ctrl+Alt+Shift+A : " & VN("D\u1ECBch c\u1EA3 t\u00E0i li\u1EC7u ra t\u00E0i li\u1EC7u m\u1EDBi") & vbCrLf & _
+        "Ctrl+Alt+Shift+X : " & VN("X\u00F3a c\u00E1c b\u1EA3n d\u1ECBch \u0111\u00E3 ch\u00E8n") & vbCrLf & _
         "Ctrl+Alt+Shift+C : " & VN("Ch\u00FA th\u00EDch ngh\u0129a (comment)") & vbCrLf & _
         "Ctrl+Alt+Shift+B : " & VN("B\u1EA3ng t\u1EEB v\u1EF1ng")
 End Sub
@@ -260,6 +431,65 @@ Public Sub NapLaiTuDien()
         HopThoai VN("\u0110\u00E3 n\u1EA1p l\u1EA1i ") & Format$(mSoMuc, "#,##0") & VN(" m\u1EE5c t\u1EEB.")
     End If
 End Sub
+
+'=====================================================================
+'                  HIEN BAN DICH DAY DU (TRA TU)
+'=====================================================================
+
+' Xem day du 1 muc tu trong hop thoai; muc qua dai thi hoi mo trong tai lieu moi
+Private Sub XemDayDu(ByVal def As String)
+    Dim nd As String
+    nd = VanBanDayDu(def)
+    If Len(nd) <= 3000 Then
+        HopThoai nd
+    Else
+        nd = Left$(nd, 3000) & " ..." & vbCrLf & vbCrLf & VN("M\u1EE5c t\u1EEB n\u00E0y r\u1EA5t d\u00E0i. M\u1EDF b\u1EA3n \u0111\u1EA7y \u0111\u1EE7 trong t\u00E0i li\u1EC7u m\u1EDBi?")
+        If HopThoai(nd, MB_YESNO Or MB_ICONINFO) = IDYES Then HienDayDu def
+    End If
+End Sub
+
+' Noi dung day du cua 1 muc tu dang van ban thuong
+Private Function VanBanDayDu(ByVal def As String) As String
+    Dim ds() As String, i As Long, s As String, c As String, r As String, p As Long, trongTN As Boolean
+    ds = Split(def, SEP)
+    For i = 0 To UBound(ds)
+        s = Trim$(ds(i))
+        If Len(s) = 0 Then GoTo TiepTuc
+        c = Left$(s, 1)
+        Select Case c
+        Case "@"
+            trongTN = False
+            If i = 0 Then
+                r = r & Mid$(s, 2)
+            ElseIf LaMucChuyenNganh(s) Then
+                r = r & vbCrLf & vbCrLf & "[" & Mid$(s, 2) & "]"
+            Else
+                r = r & vbCrLf & vbCrLf & "----------" & vbCrLf & Mid$(s, 2)
+            End If
+        Case "*"
+            trongTN = False
+            r = r & vbCrLf & vbCrLf & ChrW$(9632) & " " & Trim$(Mid$(s, 2))
+        Case "-"
+            If trongTN Then
+                r = r & vbCrLf & "        " & Trim$(Mid$(s, 2))
+            Else
+                r = r & vbCrLf & "  " & ChrW$(8226) & " " & Trim$(Mid$(s, 2))
+            End If
+        Case "="
+            s = Mid$(s, 2)
+            p = InStr(s, "+")
+            If p > 0 Then s = Trim$(Left$(s, p - 1)) & "  " & ChrW$(8594) & "  " & Trim$(Mid$(s, p + 1))
+            r = r & vbCrLf & "        " & ChrW$(9702) & " " & s
+        Case "!"
+            trongTN = True
+            r = r & vbCrLf & "  " & ChrW$(9733) & " " & Trim$(Mid$(s, 2))
+        Case Else
+            r = r & vbCrLf & "  " & s
+        End Select
+TiepTuc:
+    Next
+    VanBanDayDu = r
+End Function
 
 '=====================================================================
 '                       NAP TU DIEN

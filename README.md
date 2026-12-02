@@ -1,0 +1,107 @@
+# Từ điển Anh – Việt offline cho Microsoft Word
+
+Bộ macro VBA giúp **tra từ và dịch Anh → Việt ngay trong Microsoft Word**, chạy hoàn toàn **offline**. Macro chỉ tra trong các file từ điển đi kèm, không gọi Internet hay mô hình AI nào khi chạy.
+
+Bôi đen một đoạn tiếng Anh, bấm `Ctrl+Alt+Shift+D`, bản dịch sẽ xuất hiện ngay bên dưới từng đoạn:
+
+> **The CSOS must serve five distinct user groups. Customers need to browse and search an extensive product catalogue…**
+>
+> *CSOS phải phục vụ năm nhóm người dùng riêng biệt. Khách hàng cần duyệt xem và tìm kiếm mục lục sản phẩm rộng rãi…*
+
+> ⚠️ Đây là **dịch theo từ điển**, không phải dịch máy bằng mô hình ngôn ngữ. Kết quả giúp đọc hiểu nhanh, chưa phải bản dịch hoàn chỉnh.
+
+---
+
+## Tính năng
+
+| Phím tắt | Macro | Chức năng |
+|---|---|---|
+| `Ctrl+Alt+Shift+D` | `DichVanBan` | Dịch đoạn đang chọn, hoặc đoạn đặt con trỏ, rồi **chèn bản dịch ngay dưới từng đoạn** |
+| `Ctrl+Alt+Shift+X` | `XoaBanDich` | Xóa mọi bản dịch đã chèn trong tài liệu |
+| `Ctrl+Alt+Shift+A` | `DichCaTaiLieu` | Dịch cả tài liệu ra một tài liệu mới (song ngữ) |
+| `Ctrl+Alt+Shift+T` | `TraTu` | Tra từ / cụm từ: phiên âm, từ loại, nghĩa, ví dụ, thành ngữ |
+| `Ctrl+Alt+Shift+C` | `ChuThichTu` | Gắn comment ghi nghĩa vào từ đang chọn |
+| `Ctrl+Alt+Shift+B` | `BangTuVung` | Lập bảng từ vựng (Từ / Phiên âm / Nghĩa) cho đoạn chọn hoặc cả tài liệu |
+| – | `CaiDatPhimTat` | Gán các phím tắt trên |
+| – | `NapLaiTuDien` | Nạp lại file từ điển sau khi sửa |
+
+Một vài chi tiết:
+- Bản dịch chèn vào tài liệu dùng kiểu đoạn **"Bản dịch Anh-Việt"** (in nghiêng, màu xanh). Đổi kiểu này trong Styles thì mọi bản dịch đổi theo.
+- Nhấn **Ctrl+Z một lần** là gỡ toàn bộ phần vừa chèn.
+- Hộp thoại hiển thị đúng tiếng Việt trên mọi bảng mã Windows, vì macro gọi trực tiếp `MessageBoxW`.
+
+## Cách dịch hoạt động
+
+1. **Tách từ**: nhận diện từ, số, từ có gạch nối (`third-party`) và viết tắt (`don't`).
+2. **Ghép cụm dài nhất** có trong từ điển: `look up` → tra cứu, `board of directors` → ban giám đốc, `out of stock` → hết hàng.
+3. **Đưa về dạng gốc**: `running` → run, `studies` → study, `went` → go.
+4. **Đoán từ loại** dựa vào từ đứng cạnh. Sau *the / a* là danh từ hoặc tính từ, sau *to / has / will* là động từ. Macro cũng nhận ra chuỗi động từ ("need to browse…, view…, add…, and track…") và các vế song song ("browse **and** search").
+5. **Chọn nghĩa thông dụng theo từ loại**: `order` là danh từ → đơn hàng, là động từ → đặt hàng.
+6. **Đảo cụm danh từ** theo trật tự tiếng Việt: `registered customers` → khách hàng đã đăng ký, `its mobile app` → ứng dụng di động của nó.
+7. **Xử lý trợ động từ**: `has outgrown` → đã lớn hơn, `is running` → đang chạy, `were published` → được xuất bản, `in 2022` → vào năm 2022.
+8. **Giữ nguyên tên riêng** (`Ho Chi Minh City`, `StyleHub`, `Tết`). Cụm viết hoa gồm toàn từ thông dụng thì vẫn được dịch: `Customer Support Agents` → nhân viên hỗ trợ khách hàng.
+
+## Các file
+
+| File | Vai trò | Macro có đọc khi chạy? |
+|---|---|---|
+| `TuDienAnhViet.bas` | Mã nguồn macro VBA, Import vào Word | – |
+| `anh-viet.tsv` | Từ điển gốc (~387.000 mục): nghĩa đầy đủ, phiên âm, ví dụ, thành ngữ. Dùng cho TraTu / ChuThichTu / BangTuVung | ✅ bắt buộc |
+| `anh-viet-nghia.tsv` | Nghĩa ngắn theo từ loại để dịch, đã gộp lớp nghĩa thông dụng | ✅ bắt buộc cho DichVanBan |
+| `bo-sung.tsv` | Nghĩa ưu tiên do bạn tự sửa, ghi đè lên hai file trên | ✅ tùy chọn |
+| `nghia-thong-dung.tsv` | Lớp nghĩa thông dụng cho ~17.000 từ / cụm từ (nguyên liệu để build) | ❌ |
+| `anh-viet.jsonl` | Từ điển gốc dạng JSON Lines (nguyên liệu để build) | ❌ |
+| `build_tudien.py` | Script tạo lại `anh-viet-nghia.tsv` | ❌ |
+
+## Cài đặt
+
+1. Tải repo về (Code → Download ZIP), giải nén vào một thư mục, ví dụ `D:\TuDien\`.
+2. Mở Word, nhấn `Alt+F11` để mở trình soạn VBA.
+3. Ở khung bên trái chọn **Normal**, rồi vào **File → Import File…** và chọn `TuDienAnhViet.bas`.
+4. Mở module `TuDienAnhViet`, sửa đường dẫn ở đầu file cho đúng thư mục của bạn:
+   ```vb
+   Private Const DUONG_DAN_TU_DIEN As String = "D:\TuDien\anh-viet.tsv"
+   ```
+   Nếu đường dẫn sai, lần chạy đầu macro sẽ hỏi để bạn chọn file.
+5. Đóng VBA, nhấn `Alt+F8` rồi chạy **`CaiDatPhimTat`** để gán phím tắt.
+6. Nếu Word chặn macro: **File → Options → Trust Center → Trust Center Settings → Macro Settings** → cho phép macro.
+
+Lần đầu dùng mất vài giây để nạp từ điển vào bộ nhớ. Các lần sau chạy ngay cho đến khi đóng Word.
+
+> **Lưu ý:** hãy Import file `.bas`, đừng copy rồi dán code vào cửa sổ. Dòng `Attribute VB_Name` đầu file chỉ hợp lệ khi Import.
+
+## Tùy chỉnh
+
+### Sửa nghĩa của một từ (nhanh nhất)
+Thêm một dòng vào `bo-sung.tsv` theo dạng `từ<Tab>nghĩa`, rồi chạy macro `NapLaiTuDien`:
+```
+board	n:hội đồng quản trị
+fast	a:nhanh|r:nhanh
+be able to	v:có thể
+```
+Mã từ loại: `n` danh từ, `v` / `vt` / `vi` động từ, `a` tính từ, `r` phó từ, `p` giới từ, `c` liên từ, `d` đại từ / hạn định từ. Nếu không ghi mã, macro coi nghĩa đó là không rõ từ loại.
+
+### Sửa lớp nghĩa thông dụng
+Sửa `nghia-thong-dung.tsv` (dòng `cụm từ<Tab>-` nghĩa là **không** ghép cụm đó khi dịch), rồi build lại:
+```bash
+python build_tudien.py anh-viet.jsonl anh-viet-nghia.tsv nghia-thong-dung.tsv
+```
+
+### Tùy chọn ở đầu macro
+| Hằng số | Ý nghĩa |
+|---|---|
+| `CACH_HIEN_BAN_DICH` | `1` = chèn ngay dưới từng đoạn (mặc định), `2` = xem trước trong hộp thoại rồi hỏi có chèn không |
+| `HIEN_BAN_GOC` | `DichCaTaiLieu` có in câu gốc phía trên bản dịch hay không |
+| `CUM_TOI_DA` | Số từ tối đa của một cụm khi ghép (mặc định 5) |
+
+## Giới hạn
+
+- Dịch **theo từ điển và quy tắc**, không hiểu ngữ nghĩa. Câu ra đọc hiểu được nhưng chưa tự nhiên như người dịch.
+- Mỗi từ loại chỉ có **một nghĩa mặc định**, nên từ đa nghĩa có lúc chọn sai theo ngữ cảnh (`board` → "bảng"). Sửa bằng `bo-sung.tsv`.
+- Chỉ dịch **Anh → Việt**.
+- Chạy trên **Word cho Windows** (dùng `ADODB.Stream`, `Scripting.Dictionary` và Windows API).
+
+## Nguồn dữ liệu
+
+- `anh-viet.tsv` / `anh-viet.jsonl`: bộ từ điển Anh–Việt (từ điển phổ thông kèm các phần chuyên ngành kinh tế, kỹ thuật). Bản quyền dữ liệu thuộc về tác giả gốc của bộ từ điển.
+- `nghia-thong-dung.tsv`: lớp nghĩa thông dụng được biên soạn với sự hỗ trợ của Claude (Anthropic). Danh sách từ dựa trên tần suất từ tiếng Anh của thư viện [`wordfreq`](https://github.com/rspeer/wordfreq), và nghĩa được chọn dựa trên các nghĩa có sẵn trong từ điển gốc.
