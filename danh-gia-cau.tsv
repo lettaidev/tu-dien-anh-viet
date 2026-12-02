@@ -1,0 +1,127 @@
+# Bo danh gia (holdout) cho DichCau: cau chua tung dung de sua luat. KHONG chep cau nao sang test-cau.tsv.
+# Chay: scripts/run-regression-tests.ps1 -Holdout  -> dem A/B/C/?, ti le C = C/(A+B+C).
+# nhom<TAB>cau tieng Anh<TAB>ban dich luc cham<TAB>muc<TAB>ghi chu (tuy chon)
+# Ban dich doi so voi cot 3 -> "?" (can cham lai, cap nhat cot 3-4).
+# Muc: A dung nghia, doc on | B hieu dai y, cau cung / sai nho khong doi nghia
+#      C sai nghia: nguoc nghia (chu dong<->bi dong, phu dinh), sai chu the/doi tuong, sai tu then chot khien hieu nham
+# Ghi chu: ranh-gioi = can nhac giua B va C; con lai la ly do cham C.
+case	The warehouse staff check the stock levels every morning.	Nhân viên kho hàng kiểm tra mức độ hàng tồn kho mọi buổi sáng.	A
+case	The system records every payment in the transaction log.	Hệ thống ghi lại mọi thanh toán trong nhật ký giao dịch.	A
+case	Administrators can create new user accounts.	Quản trị viên có thể tạo tài khoản người dùng mới.	A
+case	The online store processes about 500 orders per day.	Cửa hàng trực tuyến xử lý về 500 đơn hàng mỗi ngày.	B	ranh-gioi
+case	The sales manager reviews the monthly report.	Giám đốc bán hàng xem xét báo cáo hàng tháng.	A
+case	Customers receive a confirmation email after checkout.	Khách hàng nhận email xác nhận sau thanh toán.	A
+case	The company opened a second warehouse in 2021.	Công ty đã mở kho hàng thứ hai vào năm 2021.	A
+case	The previous system crashed during the holiday season.	Hệ thống trước đó bị sập trong khoảng thời gian của kỳ nghỉ.	B
+case	The delivery team delivered the parcels on time.	Nhóm giao hàng đã giao bưu kiện đúng giờ.	A
+case	The finance department approved the new budget last month.	Phòng ban tài chính đã phê duyệt tháng cuối cùng ngân sách mới.	B	ranh-gioi
+case	Staff members updated the product prices yesterday.	Thành viên nhân viên đã cập nhật sản phẩm định giá hôm qua.	B	ranh-gioi
+case	The customer cancelled the order before it was shipped.	Khách hàng đã hủy đơn hàng trước nó được vận chuyển.	B
+case	A courier collects the packages from the warehouse every afternoon.	Người giao hàng thu thập gói từ kho hàng mọi buổi chiều.	B
+case	The application must support online payments by credit card.	Ứng dụng phải hỗ trợ thanh toán trực tuyến bởi thẻ tín dụng.	B
+case	Each order contains one or more products.	Mỗi đơn hàng chứa một hoặc hơn sản phẩm.	B
+case	The system should send a reminder when stock is low.	Hệ thống nên gửi nhắc nhở khi hàng tồn kho thấp.	A
+case	Managers need a dashboard that shows daily sales.	Quản lý cần bảng điều khiển doanh số mỗi ngày chương trình đó.	C	menh de quan he vo: "chuong trinh do"
+case	The invoice is generated automatically.	Hóa đơn được tạo tự động.	A
+case	All customer data is stored in the cloud.	Tất cả dữ liệu khách hàng được lưu trữ trong đám mây.	A
+case	Orders were delayed because of a technical problem.	Đơn hàng bị trì hoãn vì của vấn đề kỹ thuật.	B
+case	The new feature was tested by the quality team.	Chức năng mới được thử nghiệm bởi nhóm chất lượng.	A
+case	Several customers complained about slow delivery.	Một vài khách hàng đã phàn nàn về giao hàng chậm.	A
+case	The supplier delivered the wrong items.	Nhà cung cấp đã giao mặt hàng sai.	A
+case	The store manager hired two new assistants.	Quản lý cửa hàng đã thuê hai trợ lý mới.	A
+case	The marketing team launched a campaign in March.	Đội tiếp thị đã ra mắt chiến dịch trong March.	B
+case	The owner wants a system that is easy to use.	Chủ sở hữu muốn hệ thống tức là dễ sử dụng.	B
+case	Customers can pay with cash or by bank transfer.	Khách hàng có thể trả tiền với tiền mặt hoặc bởi chuyển khoản ngân hàng.	B
+case	The administrator can block suspicious accounts.	Quản trị viên có thể chặn tài khoản đáng ngờ.	A
+case	Drivers must confirm each delivery with a photo.	Trình điều khiển phải xác nhận mỗi giao hàng với ảnh.	C	drivers -> trinh dieu khien
+case	The report shows the total revenue for each region.	Báo cáo cho thấy Doanh thu tổng cho mỗi khu vực.	B
+case	The old system did not track returned items.	Hệ thống cũ không theo dõi đã trả lại mặt hàng.	B
+case	The developers fixed the login error last week.	Nhà phát triển cố định tuần trước tuần rồi lỗi đăng nhập.	C	fixed -> co dinh; trang ngu lap
+case	The website was redesigned in 2023.	Trang web được thiết kế lại vào năm 2023.	A
+case	Customers who register an account receive a discount.	Khách hàng đăng ký tài khoản nhận giảm giá.	B
+case	The product that the customer ordered is out of stock.	Sản phẩm đó khách hàng có thứ tự hết hàng.	C	ordered -> co thu tu; menh de quan he vo
+case	The company expects that sales will grow next year.	Công ty mong đợi doanh số đó sẽ trồng năm tiếp theo.	C	grow -> trong; "doanh so do"
+case	The manager believes that the new system will save time.	Quản lý tin đó hệ thống mới sẽ tiết kiệm thời gian.	B	ranh-gioi
+case	Employees use a mobile app to scan barcodes.	Nhân viên sử dụng ứng dụng di động để quét barcodes.	B
+case	The system calculates the shipping fee automatically.	Hệ thống tính toán phí vận chuyển tự động.	A
+case	The payment failed because the card had expired.	Thanh toán đã thất bại vì thẻ đã hết hạn.	A
+case	The project team identified three main risks.	Nhóm dự án đã xác định ba rủi ro chính.	A
+case	A security audit found several weaknesses in the system.	Kiểm định an ninh đã tìm thấy một vài điểm yếu trong hệ thống.	A
+case	The customer service team handles complaints by phone and email.	Nhóm dịch vụ khách hàng xử lý khiếu nại bởi điện thoại và email.	B
+case	The database contains more than 20,000 product records.	Cơ sở dữ liệu chứa hơn 20,000 hồ sơ sản phẩm.	B	ranh-gioi
+case	Users must enter a password to log in.	Người dùng phải nhập mật khẩu đến đăng nhập.	B
+case	The system will notify the customer when the order is shipped.	Hệ thống sẽ thông báo khách hàng khi đơn hàng được vận chuyển.	A
+case	The company replaced its paper forms with an online system.	Công ty đã thay thế giấy của nó hình thành với hệ trực tuyến.	C	forms -> hinh thanh (dong tu)
+case	Each warehouse employee scans the items before packing.	Mỗi nhân viên kho hàng quét mặt hàng trước đóng gói.	B
+case	The accountant prepares the tax report every quarter.	Kế toán viên chuẩn bị báo cáo thuế mọi quý.	A
+case	The new system reduced the processing time by 40 percent.	Hệ thống mới giảm thời gian xử lý bởi 40 phần trăm.	B
+case	The client requested a faster checkout process.	Khách hàng đã yêu cầu quy trình thanh toán nhanh hơn.	A
+case	Staff cannot change prices without approval.	Nhân viên không thể thay đổi giá không có phê duyệt.	B
+case	The order status changes from pending to shipped.	Trạng thái đơn hàng thay đổi từ đang chờ xử lý vận chuyển.	C	ranh-gioi
+case	The manager assigns tasks to each team member.	Quản lý giao nhiệm vụ đến mỗi thành viên nhóm.	B
+case	Our company exports coffee to Japan and Korea.	Công ty của chúng tôi xuất khẩu cà phê đến Japan và Korea.	B
+case	The system rejected the payment.	Hệ thống đã từ chối thanh toán.	A
+case	The developer added a search function to the website.	Nhà phát triển đã thêm chức năng tìm kiếm đến trang web.	B
+case	The team completed the first phase in June.	Nhóm hoàn thành giai đoạn đầu tiên trong June.	B
+case	Customers often return items that are damaged.	Khách hàng thường trả lại mặt hàng bị hư hỏng.	A
+case	The CEO signed the contract with the new supplier.	CEO đã ký hợp đồng với nhà cung cấp mới.	A
+hoc-thuat	The graph shows the number of tourists who visited the city between 2010 and 2020.	Biểu đồ cho thấy số của khách du lịch đã thăm thành phố giữa 2010 và 2020.	B
+hoc-thuat	The number of visitors rose sharply in 2015.	Số của hoa hồng khách truy cập mạnh mẽ vào năm 2015.	C	rose -> hoa hong
+hoc-thuat	Sales of electric cars increased steadily over the period.	Doanh số của ô tô điện đã tăng đều đặn trên giai đoạn.	B
+hoc-thuat	The percentage of students who used the library fell from 60% to 35%.	Phần trăm của sinh viên đã sử dụng thư viện đã ngã từ 60% đến 35%.	B	ranh-gioi
+hoc-thuat	Overall, more people traveled by train than by bus.	Tổng thể, hơn người từng đi nhiều bởi tàu hỏa hơn bởi xe buýt.	C	vo cau: "hon nguoi tung di nhieu"
+hoc-thuat	The chart compares the amount of water used in three countries.	Biểu đồ so sánh số lượng của nước đã sử dụng trong ba quốc gia.	B
+hoc-thuat	In 2005, the factory produced 2,000 tonnes of steel.	Vào năm 2005, nhà máy đã sản xuất 2,000 tấn của thép.	B
+hoc-thuat	The process begins when the raw materials are collected.	Quy trình bắt đầu khi nguyên liệu được bình tĩnh.	C	collected -> binh tinh
+hoc-thuat	The leaves are dried and then crushed into a powder.	Lá được khô và sau đó bị nghiền vào bột.	B
+hoc-thuat	Finally, the product is packaged and sent to shops.	Cuối cùng, sản phẩm được đóng gói và đã gửi mua sắm.	C	shops -> mua sam; sent mat bi dong
+hoc-thuat	The population of the town doubled in twenty years.	Dân số của thị trấn đã nhân đôi trong hai mươi năm.	A
+hoc-thuat	Coal remained the main source of energy until 1990.	Than đá đã vẫn còn nguồn chính của năng lượng cho đến 1990.	B
+hoc-thuat	Some people believe that university education should be free.	Một số người tin giáo dục đại học đó nên được giải phóng.	C	free -> giai phong
+hoc-thuat	Others argue that students should pay for their own education.	Những người khác tranh luận sinh viên đó nên trả tiền cho giáo dục riêng của họ.	B	ranh-gioi
+hoc-thuat	In my opinion, governments should invest more in public transport.	Trong ý kiến của tôi, chính phủ nên đầu tư hơn trong phương tiện giao thông công cộng.	B
+hoc-thuat	Many young people spend too much time on social media.	Nhiều người trẻ chi tiêu quá nhiều thời gian trên truyền thông xã hội.	B
+hoc-thuat	Technology has changed the way people communicate.	Công nghệ đã thay đổi người cách giao tiếp.	B	ranh-gioi
+hoc-thuat	Children who read regularly develop better language skills.	Trẻ em đọc thường xuyên phát triển kỹ năng ngôn ngữ tốt hơn.	A
+hoc-thuat	Pollution is one of the most serious problems in big cities.	Ô nhiễm là một của vấn đề nghiêm trọng nhất trong thành phố lớn.	B
+hoc-thuat	Working from home saves time and money.	Làm việc từ nhà tiết kiệm thời gian và tiền.	A
+hoc-thuat	However, some employees feel lonely when they work alone.	Tuy nhiên, một số nhân viên cảm thấy cô đơn khi nào họ làm việc một mình.	B
+hoc-thuat	The study found that regular exercise improves memory.	Nghiên cứu đã tìm thấy bài tập thường xuyên đó cải thiện bộ nhớ.	B	ranh-gioi
+hoc-thuat	Scientists discovered a new species of frog in the rainforest.	Nhà khoa học đã khám phá loài mới của ếch trong rainforest.	B
+hoc-thuat	The researchers interviewed 200 teachers.	Nhà nghiên cứu đã phỏng vấn 200 giáo viên.	A
+hoc-thuat	The results suggest that sleep affects learning.	Kết quả đề xuất giấc ngủ đó ảnh hưởng đến học tập.	B	ranh-gioi
+hoc-thuat	Ancient farmers grew rice along the river.	Nông dân cổ đại đã phát triển gạo dọc theo sông.	B	ranh-gioi
+hoc-thuat	The bridge was built in the nineteenth century.	Cầu được xây dựng trong thế kỷ thứ mười chín.	A
+hoc-thuat	The museum attracts thousands of visitors every year.	Bảo tàng thu hút hàng nghìn của khách truy cập mọi năm.	B
+hoc-thuat	The ancient city was destroyed by an earthquake.	Thành phố cổ đại bị phá hủy bởi động đất.	A
+hoc-thuat	Online learning has become more popular than classroom learning.	Học tập trực tuyến đã trở thành phổ biến hơn học tập lớp học.	B
+hoc-thuat	Fewer people smoke today than in the past.	Khói người ít hơn hôm nay hơn trong quá khứ.	C	smoke -> khoi (danh tu)
+hoc-thuat	The cost of living is higher in cities than in rural areas.	Chi phí sinh hoạt cao hơn trong thành phố hơn trong khu vực nông thôn.	B
+hoc-thuat	Parents play an important role in the education of their children.	Cha mẹ chơi vai trò quan trọng trong giáo dục của trẻ em của họ.	B
+hoc-thuat	Advertising encourages people to buy things they do not need.	Quảng cáo khuyến khích người để mua thứ họ không cần.	B
+hoc-thuat	The government introduced a new tax on sugar in 2018.	Chính phủ đã giới thiệu thuế mới trên đường vào năm 2018.	C	sugar -> duong (= con duong): "tren duong"
+hoc-thuat	Traffic congestion causes stress and wastes time.	Nguyên nhân sự tắc nghẽn giao thông nhấn mạnh và lãng phí thời gian.	C	causes/stress dao tu loai
+hoc-thuat	Many species are threatened by climate change.	Nhiều loài được đe dọa bởi khí hậu thay đổi.	B
+hoc-thuat	The writer describes the life of a farmer in Vietnam.	Nhà văn mô tả cuộc sống của nông dân trong Vietnam.	B
+hoc-thuat	The author argues that cities should have more green spaces.	Tác giả tranh luận thành phố đó nên đã xanh lá hơn không gian.	C	vo cau: "nen da xanh la hon khong gian"
+hoc-thuat	The experiment showed that plants grow faster in warm conditions.	Thí nghiệm đã cho thấy rằng nhà máy trồng nhanh hơn trong điều kiện ấm.	C	plants -> nha may
+hoc-thuat	Students learn better when they work in groups.	Sinh viên học tốt hơn khi nào họ làm việc trong nhóm.	B
+hoc-thuat	The figures for France and Germany were similar.	Con số cho France và Germany tương tự.	B
+hoc-thuat	Energy consumption in the USA reached a peak in 2007.	Nhu cầu năng lượng trong USA đã đạt đỉnh vào năm 2007.	B
+hoc-thuat	The proportion of elderly people will increase in the future.	Tỷ lệ của người cao tuổi sẽ tăng trong tương lai.	A
+hoc-thuat	Most of the waste is recycled or burned.	Hầu hết của chất thải được tái chế hoặc bị cháy.	B
+hoc-thuat	The water is heated and pumped into a tank.	Nước được sôi nổi và bơm vào bể chứa.	C	heated -> soi noi
+hoc-thuat	The company employed over 3,000 workers in 1995.	Công ty đã thuê trên 3,000 người lao động vào năm 1995.	B
+hoc-thuat	Tourism brings many benefits to local communities.	Du lịch mang nhiều lợi ích đến cộng đồng địa phương.	A
+hoc-thuat	Unemployment fell to its lowest level in ten years.	Thất nghiệp đã ngã đến mức thấp nhất của nó trong mười năm.	B
+hoc-thuat	The survey asked people how often they exercised.	Khảo sát đã hỏi người làm thế nào thường họ đã tập thể dục.	B	ranh-gioi
+hoc-thuat	Some experts claim that video games improve problem-solving skills.	Một số yêu cầu bồi thường chuyên gia trò chơi video đó cải thiện kỹ năng sự giải quyết vấn đề.	C	claim -> yeu cau boi thuong; vo cau
+hoc-thuat	The invention of the printing press changed the world.	Phát minh của báo chí in đã thay đổi thế giới.	B	ranh-gioi
+hoc-thuat	The city council built a new park near the river.	Hội đồng thành phố đã xây dựng công viên mới gần sông.	A
+hoc-thuat	Young people should learn how to manage money.	Người trẻ nên học làm thế nào để quản lý tiền.	A
+hoc-thuat	The data indicates that women live longer than men.	Dữ liệu chỉ ra phụ nữ đó sống dài hơn đàn ông.	B	ranh-gioi
+hoc-thuat	Public libraries provide free access to information.	Thư viện công cộng cung cấp truy cập miễn phí đến thông tin.	B
+hoc-thuat	The number of cars on the roads has grown rapidly.	Số của ô tô trên đường có trưởng thành nhanh chóng.	C	has grown -> co truong thanh
+hoc-thuat	Farmers used horses to plough their fields.	Nông dân đã sử dụng ngựa để cày lĩnh vực của họ.	B	ranh-gioi
+hoc-thuat	Larger classes make it difficult for teachers to help each student.	Lớp học lớn hơn làm nó khó cho giáo viên để giúp mỗi sinh viên.	B
+hoc-thuat	The team analysed data from 50 hospitals.	Nhóm đã phân tích dữ liệu từ 50 bệnh viện.	A

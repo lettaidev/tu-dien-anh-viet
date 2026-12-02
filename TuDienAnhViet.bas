@@ -2330,9 +2330,13 @@ End Sub
 
 ' Chay kiem tra khong hien hop thoai (dung tu PowerShell / COM).
 ' Tra ve "dat/tong", hoac "ERR: ..." neu khong nap duoc tu dien / file kiem tra.
-' Ghi ket-qua-kiem-tra.txt canh file tu dien, moi dong:
+' Ghi tepKetQua (mac dinh ket-qua-kiem-tra.txt) canh file tu dien, moi dong:
 '   PASS|FAIL <TAB> nhom <TAB> cau goc <TAB> ban dich <TAB> mong doi
-Public Function ChayKiemTra(Optional ByVal nhom As String = "") As String
+' tepKiemTra: file cau (mac dinh test-cau.tsv); bo danh gia danh-gia-cau.tsv dung cot 3
+' (ban dich da cham) lam mong doi -> FAIL = ban dich da doi tu lan cham. Cot 4+ bo qua.
+Public Function ChayKiemTra(Optional ByVal nhom As String = "", _
+        Optional ByVal tepKiemTra As String = TEN_FILE_KIEM_TRA, _
+        Optional ByVal tepKetQua As String = TEN_FILE_KET_QUA) As String
     Dim thuMuc As String, s As String, ds() As String, i As Long, cot() As String
     Dim nhomDong As String, en As String, mongDoi As String, dich As String
     Dim dem As Long, dat As Long, ok As Boolean, ra() As String, nRa As Long
@@ -2343,8 +2347,8 @@ Public Function ChayKiemTra(Optional ByVal nhom As String = "") As String
     If Not NapTuDien() Then ChayKiemTra = "ERR: khong nap duoc tu dien": GoTo Xong
     If Not mCoFileNghia Then ChayKiemTra = "ERR: thieu file " & TEN_FILE_NGHIA: GoTo Xong
     thuMuc = ThuMucTuDien()
-    If Not TonTaiFile(thuMuc & TEN_FILE_KIEM_TRA) Then ChayKiemTra = "ERR: thieu file " & thuMuc & TEN_FILE_KIEM_TRA: GoTo Xong
-    s = Replace(DocFileUtf8(thuMuc & TEN_FILE_KIEM_TRA), ChrW$(&HFEFF), "")
+    If Not TonTaiFile(thuMuc & tepKiemTra) Then ChayKiemTra = "ERR: thieu file " & thuMuc & tepKiemTra: GoTo Xong
+    s = Replace(DocFileUtf8(thuMuc & tepKiemTra), ChrW$(&HFEFF), "")
     ds = Split(s, vbLf)
     ReDim ra(0 To UBound(ds) + 1)
     Set tongN = CreateObject("Scripting.Dictionary")
@@ -2372,7 +2376,7 @@ TiepTuc:
     Next
     ra(0) = "# " & dat & "/" & dem & IIf(Len(nhom) > 0, " (nhom " & nhom & ")", "")
     ReDim Preserve ra(0 To nRa)
-    GhiFileUtf8 thuMuc & TEN_FILE_KET_QUA, Join(ra, vbCrLf) & vbCrLf
+    GhiFileUtf8 thuMuc & tepKetQua, Join(ra, vbCrLf) & vbCrLf
     ChayKiemTra = dat & "/" & dem
 Xong:
     mIm = False
