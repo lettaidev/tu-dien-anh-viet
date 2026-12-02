@@ -16,7 +16,7 @@ Bôi đen đoạn tiếng Anh → `Ctrl+Alt+Shift+D` → bản dịch (chữ xan
 
 ![Demo dịch Anh – Việt trong Word](demo.png)
 
-*Dịch theo từ điển nên đọc hiểu được đại ý, nhưng câu văn còn cứng và có chỗ sai nghĩa (ví dụ "flash-sale" → "giảm giá chớp nhoáng", "The board" → "Bảng").*
+*Dịch theo từ điển nên đọc hiểu được đại ý, nhưng câu văn còn cứng và có chỗ sai nghĩa (ví dụ "The board" → "Bảng" thay vì "Ban giám đốc", "commissioned" → "được ủy quyền" thay vì "đặt làm").*
 
 Bộ macro VBA giúp **tra từ và dịch Anh → Việt ngay trong Microsoft Word**, chạy hoàn toàn **offline**. Macro chỉ tra trong các file từ điển đi kèm, không gọi Internet hay mô hình AI nào khi chạy.
 
