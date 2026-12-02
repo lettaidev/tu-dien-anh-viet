@@ -8,19 +8,19 @@ co-ban	The system is running.	Hệ thống đang chạy.
 co-ban	Books were published in 2022.	Sách được xuất bản vào năm 2022.
 co-ban	Users can look up products by name.	Người dùng có thể tra cứu sản phẩm bởi tên.
 co-ban	Some items are out of stock.	Một số mặt hàng hết hàng.
-co-ban	The project lasted for 47 days.	Dự án kéo dài trong 47 ngày.
+co-ban	The project lasted for 47 days.	Dự án đã kéo dài trong 47 ngày.
 co-ban	They need tools to manage orders.	Họ cần công cụ để quản lý đơn hàng.
 co-ban	The website uses third-party tools.	Trang web sử dụng công cụ người thứ ba.
 co-ban	The manager sends a report every week.	Quản lý gửi báo cáo mọi tuần.
 co-ban	We store data in a secure database.	Chúng tôi lưu trữ dữ liệu trong cơ sở dữ liệu an toàn.
-co-ban	The number of users increased.	Số của người dùng tăng.
+co-ban	The number of users increased.	Số của người dùng đã tăng.
 co-ban	Students read books in the library.	Sinh viên đọc sách trong thư viện.
 co-ban	The price of the new phone is high.	Giá của điện thoại mới cao.
-co-ban	Our team built a fast website.	Nhóm của chúng tôi xây dựng trang web nhanh.
+co-ban	Our team built a fast website.	Nhóm của chúng tôi đã xây dựng trang web nhanh.
 co-ban	The store sells fresh fruit and vegetables.	Cửa hàng bán trái cây tươi và rau.
-co-ban	Two hundred people attended the event.	Hai trăm người tham dự sự kiện.
+co-ban	Two hundred people attended the event.	Hai trăm người đã tham dự sự kiện.
 co-ban	The teacher gave the students a difficult test.	Giáo viên đã cho sinh viên kiểm tra khó.
-co-ban	The government announced a new policy.	Chính phủ thông báo chính sách mới.
+co-ban	The government announced a new policy.	Chính phủ đã thông báo chính sách mới.
 co-ban	Many companies use cloud services.	Nhiều công ty sử dụng dịch vụ đám mây.
 co-ban	We received your email.	Chúng tôi đã nhận email của bạn.
 co-ban	The children play in the park.	Trẻ em chơi trong công viên.
@@ -35,7 +35,7 @@ viet-tat	I'm ready.	Tôi sẵn sàng.
 viet-tat	We don’t sell food.	Chúng tôi không bán thực phẩm.
 viet-tat	Don’t delete the file.	Không xóa tệp.
 viet-tat	The file isn't ready.	Tệp không sẵn sàng.
-viet-tat	The company's revenue increased.	Doanh thu công ty tăng.
+viet-tat	The company's revenue increased.	Doanh thu công ty đã tăng.
 tro-dong-tu	The order has not been shipped.	Đơn hàng chưa được vận chuyển.
 tro-dong-tu	The app is being developed.	Ứng dụng đang được phát triển.
 tro-dong-tu	Three employees were fired.	Ba nhân viên bị sa thải.
@@ -63,7 +63,7 @@ so-sanh	She is the smartest student in the class.	Cô ấy là học sinh thông
 so-sanh	This phone is faster than the old model.	Điện thoại này nhanh hơn mô hình cũ.
 so-sanh	The users need a really fast connection.	Người dùng cần kết nối thực sự nhanh.
 so-sanh	We bought a bigger house.	Chúng tôi đã mua nhà lớn hơn.
-so-sanh	The cleaner arrived early.	Người dọn dẹp đến sớm.
+so-sanh	The cleaner arrived early.	Người dọn dẹp đã đến sớm.
 so-sanh	Most customers buy coffee.	Hầu hết khách hàng mua cà phê.
 mau-cau	There are three options.	Có ba tùy chọn.
 mau-cau	He said that prices will rise.	Anh ấy nói rằng giá sẽ tăng.|Anh ấy đã nói rằng giá sẽ tăng.
@@ -83,18 +83,48 @@ mau-cau	The file that was deleted is important.	Tệp được xóa quan trọng
 mau-cau	What do you need?	Gì làm bạn cần?
 mau-cau	I know that man.	Tôi biết người đàn ông đó.
 mau-cau	The reports that are ready were sent.	Báo cáo sẵn sàng được gửi.
-mau-cau	He said that he would come.	Anh ấy nói rằng anh ấy sẽ đến.
+mau-cau	He said that he would come.	Anh ấy đã nói rằng anh ấy sẽ đến.|Anh ấy nói rằng anh ấy sẽ đến.
 mau-cau	The people there are friendly.	Người ở đó thân thiện.
 mau-cau	The tool is not used to cut paper.	Công cụ không được dùng để cắt giấy.
 mau-cau	The tool has been used to cut paper.	Công cụ đã được dùng để cắt giấy.
 mau-cau	Is there a problem?	Có vấn đề không?
-da-biet-loi	Apple released a new phone.	Apple phát hành điện thoại mới.
+da-biet-loi	Apple released a new phone.	Apple phát hành điện thoại mới.|Apple đã phát hành điện thoại mới.
 da-biet-loi	Registered customers can save their addresses.	Khách hàng đã đăng ký có thể lưu địa chỉ của họ.
-da-biet-loi	The company launched its mobile app last year.	Công ty ra mắt ứng dụng di động của nó năm ngoái.
+da-biet-loi	The company launched its mobile app last year.	Công ty ra mắt ứng dụng di động của nó năm ngoái.|Công ty đã ra mắt ứng dụng di động của nó năm ngoái.
 da-biet-loi	The office is in Ho Chi Minh City.	Văn phòng ở Ho Chi Minh City.
 da-biet-loi	Customer Support Agents answer questions from customers.	Nhân viên hỗ trợ khách hàng trả lời câu hỏi từ khách hàng.
-da-biet-loi	The board of directors approved the budget.	Ban giám đốc phê duyệt ngân sách.|Ban giám đốc đã phê duyệt ngân sách.
-da-biet-loi	She works at a large bank.	Cô ấy làm việc tại ngân hàng lớn.
 da-biet-loi	Customers that buy coffee get a discount.	Khách hàng mua cà phê nhận được giảm giá.
-da-biet-loi	He said that he was tired.	Anh ấy nói rằng anh ấy mệt.
+da-biet-loi	He said that he was tired.	Anh ấy nói rằng anh ấy mệt.|Anh ấy đã nói rằng anh ấy mệt.
 da-biet-loi	The man standing there is my father.	Người đàn ông đứng ở đó là cha của tôi.
+da-biet-loi	He got fired.	Anh ấy bị sa thải.
+hinh-thai	The board of directors approved the budget.	Ban giám đốc đã phê duyệt ngân sách.
+hinh-thai	She works at a large bank.	Cô ấy làm việc tại ngân hàng lớn.
+hinh-thai	Police arrested two men after the robbery.	Cảnh sát đã bắt giữ hai đàn ông sau vụ cướp.
+hinh-thai	The company reported a loss.	Công ty đã báo cáo tổn thất.
+hinh-thai	My brother works for a bank.	Anh em của tôi làm việc cho ngân hàng.
+hinh-thai	We improved the website.	Chúng tôi đã cải thiện trang web.
+hinh-thai	The company fired three employees.	Công ty đã sa thải ba nhân viên.
+hinh-thai	The manager allowed the change.	Quản lý đã cho phép thay đổi.
+hinh-thai	He returns the books.	Anh ấy trả lại sách.
+hinh-thai	She went to the office.	Cô ấy đã đi đến văn phòng.
+hinh-thai	The new manager hired two engineers.	Quản lý mới đã thuê hai kỹ sư.
+hinh-thai	Vietnam exports rice.	Vietnam xuất khẩu gạo.
+hinh-thai	Two men were arrested.	Hai đàn ông bị bắt.
+hinh-thai	The player was injured.	Người chơi bị thương.
+hinh-thai	Customers need to browse products.	Khách hàng cần duyệt xem sản phẩm.
+hinh-thai	We need a fixed price.	Chúng tôi cần giá cố định.
+hinh-thai	It is a developing country.	Nó là nước đang phát triển.
+hinh-thai	They feed the cats.	Họ cho ăn mèo.
+hinh-thai	The returns increased.	Hoàn trả đã tăng.
+hinh-thai	The boxes were opened and damaged.	Hộp được mở và bị hư hỏng.
+hinh-thai	The method is used widely.	Phương pháp được sử dụng rộng rãi.
+hinh-thai	The picture was drawn by a child.	Hình ảnh được vẽ bởi trẻ em.
+hinh-thai	People injured in the accident went home.	Người bị thương trong tai nạn đã đi nhà.
+hinh-thai	Employees affected by the change received an email.	Nhân viên bị ảnh hưởng bởi thay đổi đã nhận email.
+hinh-thai	Products manufactured in Vietnam are cheap.	Sản phẩm được sản xuất trong Vietnam rẻ.
+hinh-thai	Founded in 1990, the company sells shoes.	Được thành lập vào năm 1990, công ty bán giày.
+hinh-thai	Users rated the app.	Người dùng đã xếp hạng ứng dụng.
+hinh-thai	He never went there.	Anh ấy không bao giờ đi ở đó.
+hinh-thai	Energy drinks are popular.	Đồ uống năng lượng phổ biến.
+hinh-thai	He injured himself.	Anh ấy đã làm bị thương bản thân anh ấy.
+hinh-thai	He stayed home, never went out.	Anh ấy đã ở lại nhà, không bao giờ đi ra ngoài.

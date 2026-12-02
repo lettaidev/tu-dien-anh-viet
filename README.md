@@ -55,12 +55,12 @@ Một vài chi tiết:
 1. **Mở rộng viết tắt**: `can't` → can not, `don’t` → do not, `they're` → they are, `it's` → it is (cả dấu nháy thẳng `'` lẫn nháy cong `’` mà Word tự đổi). `'s` sở hữu (`company's`) giữ nguyên.
 2. **Tách từ**: nhận diện từ, số, từ có gạch nối (`third-party`).
 3. **Ghép cụm dài nhất** có trong từ điển: `look up` → tra cứu, `board of directors` → ban giám đốc, `out of stock` → hết hàng.
-4. **Đưa về dạng gốc**: `running` → run, `studies` → study, `went` → go.
+4. **Đưa về dạng gốc**: `running` → run, `studies` → study, `went` → go. Dạng đã chia có sẵn nghĩa riêng vẫn giữ được nghĩa động từ của từ gốc: `arrested` (bị bắt) dùng làm động từ → bắt giữ, `works` (tác phẩm) → làm việc, `exports` → xuất khẩu.
 5. **Đoán từ loại** dựa vào từ đứng cạnh. Sau *the / a* là danh từ hoặc tính từ, sau *to / has / will* là động từ. Macro cũng nhận ra chuỗi động từ ("need to browse…, view…, add…, and track…") và các vế song song ("browse **and** search").
 6. **Chọn nghĩa thông dụng theo từ loại**: `order` là danh từ → đơn hàng, là động từ → đặt hàng.
 7. **So sánh, nhấn mạnh**: `quieter` → yên tĩnh hơn, `the smartest` → thông minh nhất, `more expensive than` → đắt hơn, `the most popular` → phổ biến nhất, `a really fast connection` → kết nối thực sự nhanh.
 8. **Mẫu câu** (`mau-cau.tsv`, tự sửa được): `There are three options` → Có ba tùy chọn, `said that` → nói rằng, `the customer who …` → bỏ "ai", `It is important to …` → Điều quan trọng là …, `as fast as` → nhanh như, `not only … but also` → không chỉ … mà còn, `used to work` → từng làm việc. **Câu hỏi có/không**: `Do you have an account?` → Bạn có tài khoản không?, `Can you help me?` → Bạn có thể giúp tôi không?
-9. **Xử lý chuỗi trợ động từ** cả cụm: `has outgrown` → đã lớn hơn, `is running` → đang chạy, `has not been shipped` → chưa được vận chuyển, `is being developed` → đang được phát triển, `can't order` → không thể đặt hàng, `will have been fixed` → sẽ được …, `in 2022` → vào năm 2022. Động từ mang nghĩa bất lợi dùng **"bị"**: `were fired` → bị sa thải, `was cancelled` → bị hủy. Không lặp chữ: `had bought` → đã mua (không còn "đã đã").
+9. **Xử lý chuỗi trợ động từ** cả cụm: `has outgrown` → đã lớn hơn, `is running` → đang chạy, `has not been shipped` → chưa được vận chuyển, `is being developed` → đang được phát triển, `can't order` → không thể đặt hàng, `will have been fixed` → sẽ được …, `in 2022` → vào năm 2022. Động từ mang nghĩa bất lợi dùng **"bị"**: `were fired` → bị sa thải, `was cancelled` → bị hủy. Không lặp chữ: `had bought` → đã mua (không còn "đã đã"). **Quá khứ đơn chủ động thêm "đã"**: `announced` → đã thông báo, `went` → đã đi, `Police arrested two men` → Cảnh sát đã bắt giữ hai đàn ông. Bị động vẫn giữ "bị/được", kể cả vế sau *and/or*: `were arrested` → bị bắt, `were opened and damaged` → được mở và bị hư hỏng.
 10. **Đảo cụm danh từ** theo trật tự tiếng Việt: `registered customers` → khách hàng đã đăng ký, `its mobile app` → ứng dụng di động của nó.
 11. **Giữ nguyên tên riêng** (`Ho Chi Minh City`, `StyleHub`, `Tết`). Cụm viết hoa gồm toàn từ thông dụng thì vẫn được dịch: `Customer Support Agents` → nhân viên hỗ trợ khách hàng.
 
@@ -74,7 +74,8 @@ Một vài chi tiết:
 | `bo-sung.tsv` | Nghĩa ưu tiên do bạn tự sửa, ghi đè lên hai file trên | ✅ tùy chọn |
 | `mau-cau.tsv` | Mẫu câu (there are → có, said that → nói rằng…), tự thêm được | ✅ tùy chọn |
 | `test-cau.tsv` | Bộ câu kiểm tra hồi quy cho `KiemTraDich` | chỉ khi chạy KiemTraDich |
-| `scripts/run-regression-tests.ps1` | Chạy `test-cau.tsv` trong Word ẩn (dành cho người sửa macro) | ❌ |
+| `danh-gia-cau.tsv` | Bộ đánh giá đã chấm A/B/C để đo tỉ lệ dịch sai nghĩa | ❌ |
+| `scripts/run-regression-tests.ps1` | Chạy `test-cau.tsv` (hoặc `danh-gia-cau.tsv` với `-Holdout`) trong Word ẩn (dành cho người sửa macro) | ❌ |
 | `nghia-thong-dung.tsv` | Lớp nghĩa thông dụng cho ~17.000 từ / cụm từ (nguyên liệu để build) | ❌ |
 | `anh-viet.jsonl` | Từ điển gốc dạng JSON Lines (nguyên liệu để build) | ❌ |
 | `build_tudien.py` | Script tạo lại `anh-viet-nghia.tsv` | ❌ |
@@ -132,7 +133,10 @@ Người sửa macro có thể chạy tự động bằng PowerShell (cần bậ
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\run-regression-tests.ps1            # tất cả
 powershell -ExecutionPolicy Bypass -File scripts\run-regression-tests.ps1 -Group co-ban
+powershell -ExecutionPolicy Bypass -File scripts\run-regression-tests.ps1 -Holdout   # bộ đánh giá
 ```
+
+`danh-gia-cau.tsv` là **bộ đánh giá** gồm 120 câu chưa từng dùng để sửa luật (văn bản nghiệp vụ + học thuật/IELTS), mỗi câu có bản dịch lúc chấm và mức **A** (đúng nghĩa) / **B** (hiểu đại ý, câu cứng) / **C** (sai nghĩa). `-Holdout` in số câu A/B/C, tỉ lệ C, và liệt kê câu có bản dịch đã đổi (`?`) để chấm lại rồi cập nhật cột 3–4. Không chép câu nào từ bộ này sang `test-cau.tsv`.
 
 ### Sửa lớp nghĩa thông dụng
 Sửa `nghia-thong-dung.tsv` (dòng `cụm từ<Tab>-` nghĩa là **không** ghép cụm đó khi dịch), rồi build lại:
@@ -153,7 +157,8 @@ python build_tudien.py anh-viet.jsonl anh-viet-nghia.tsv nghia-thong-dung.tsv
 - Mỗi từ loại chỉ có **một nghĩa mặc định**, nên từ đa nghĩa có lúc chọn sai theo ngữ cảnh (`board` → "bảng"). Sửa bằng `bo-sung.tsv`.
 - Chỉ dịch **Anh → Việt**.
 - Mẫu câu chỉ khớp các từ **liền nhau** trong một câu ngắn: mệnh đề lồng nhau, mệnh đề quan hệ dài, `that` sau động từ chưa có trong lớp `@NOI` vẫn dịch từng từ.
-- Từ viết hoa đầu câu vẫn được dịch như từ thường (`Apple released…` → "Táo phát hành…").
+- Từ viết hoa đầu câu vẫn được dịch như từ thường (`Apple released…` → "Táo đã phát hành…").
+- Tính từ dạng *-ed* sau *be* có lúc bị hiểu là bị động (`he was tired` → "được mệt"). Phân từ đứng sau danh từ cũng nhận "đã" (`water used in…` → "nước đã sử dụng"). Bị động với *get* chưa gọn (`he got fired` → "đã nhận được bị sa thải").
 - `'d` luôn hiểu là *would* (`I'd finished` → sẽ…), `he's` luôn là *he is*; `let's` không đổi. `’s` sở hữu bằng nháy cong (`company’s`) chưa dịch.
 - Một số cụm có sẵn trong từ điển nuốt mất động từ (`order received` → "đơn đặt hàng nhận được").
 - Chạy trên **Word cho Windows** (dùng `ADODB.Stream`, `Scripting.Dictionary` và Windows API).

@@ -63,6 +63,11 @@ Private Const DS_AUX As String = " am is are was were be been being has have had
 Private Const DS_PRON As String = " i you he she it we they "
 ' Pho tu nhan manh di cung tinh tu trong cum danh tu (a very good product -> san pham rat tot)
 Private Const DS_NHAN_MANH As String = " very really quite extremely highly too fairly pretty "
+' Qua khu don bat quy tac khac dang goc (bo put cut set let hit cost read... trung dang goc)
+Private Const DS_QK_BQT As String = " went gave took made said told bought brought thought found built sent spent left kept felt met paid sold" & _
+    " began came became ran ate wrote drove spoke broke chose knew grew drew threw flew wore won lost held stood understood" & _
+    " taught caught fought sat got forgot fell rose led fed heard meant lent shot slept swam sang rang drank hung hid bit" & _
+    " laid stole froze woke shook struck swore tore dug fled forgave withdrew sought bent dealt saw "
 
 #If VBA7 Then
 Private Declare PtrSafe Function MessageBoxW Lib "user32" (ByVal hWnd As LongPtr, ByVal lpText As LongPtr, ByVal lpCaption As LongPtr, ByVal uType As Long) As Long
@@ -941,7 +946,7 @@ End Function
 
 ' Nghia ngan cua 1 tu (co dua ve dang goc, uu tien bo-sung.tsv va nghia thong dung)
 Private Function TraGl(ByVal w As String) As String
-    Dim lw As String, d As String, lg As String, them As String, chiZ As Boolean, dau As String
+    Dim lw As String, d As String, lg As String, them As String, chiZ As Boolean
     Dim c() As String, kd() As String, n As Long, i As Long
     lw = ChuanHoa(w)
     If mBoNho.Exists(lw) Then TraGl = mBoNho(lw): Exit Function
@@ -950,21 +955,8 @@ Private Function TraGl(ByVal w As String) As String
     Else
         d = GonCua(lw)
         If CoMa(d, "u") Then
-            ' Da co nghia thong dung. Dang -ing/-ed chi co nghia danh tu (showing):
-            ' them nghia dong tu cua tu goc neu tu goc chu yeu la dong tu.
-            If (KetThuc(lw, "ing") Or KetThuc(lw, "ed")) And ChiCoMa(d, "n,u") Then
-                TaoUngVien lw, c, kd, n
-                For i = 1 To n
-                    If mUuTien.Exists(c(i)) Then lg = mUuTien(c(i)) Else lg = GonCua(c(i))
-                    dau = MaDau(lg)
-                    If dau = "vt" Or dau = "vi" Or dau = "v" Then
-                        ThemMa d, "vt", GlCo(lg, "vt")
-                        ThemMa d, "vi", GlCo(lg, "vi")
-                        ThemMa d, "v", GlCo(lg, "v")
-                        Exit For
-                    End If
-                Next
-            End If
+            ' Da co nghia thong dung: them nghia dong tu ma dang bien doi che mat (arrested, works)
+            ThemNghiaDongTuDangBienDoi lw, d
         Else
             chiZ = ChiCoZ(d)
             TaoUngVien lw, c, kd, n
@@ -1014,6 +1006,68 @@ Private Sub GopGl(ByRef d As String, ByVal them As String)
         If p > 1 Then ThemMa d, Left$(a(i), p - 1), Mid$(a(i), p + 1)
     Next
 End Sub
+
+' Dang bien doi co nghia thong dung nhung khong co nghia dong tu (truoc khi luu vao mBoNho):
+'  -ed nghia a: bat dau "da/duoc/bi" (arrested a:bi bat) -> them q: nghia dong tu thong dung cua
+'     tu goc (bat giu); tu goc khong co thi bo chu dau (da xoa -> xoa). "bi" -> them b:1
+'  -ing/-ed chi co nghia danh tu (showing) -> them nghia dong tu cua tu goc chu yeu la dong tu
+'  -s/-es/-ies chi co nghia danh tu (works n:tac pham) -> them nghia dong tu neu tu goc chu yeu
+'     la dong tu (work -> lam viec; cost, store chu yeu la danh tu -> khong them)
+Private Sub ThemNghiaDongTuDangBienDoi(ByVal lw As String, ByRef d As String)
+    Dim c() As String, kd() As String, n As Long, i As Long, lg As String, dau As String
+    Dim chu As String, gA As String, g As String
+    If CoMa(d, "vt,vi,v,q") Then Exit Sub
+    If KetThuc(lw, "ed") Then
+        gA = GlCo(d, "a")
+        chu = ChuBiDongDau(gA)
+    End If
+    If Len(chu) > 0 Then
+        TaoUngVien lw, c, kd, n
+        For i = 1 To n
+            If kd(i) = "v" Then
+                If mUuTien.Exists(c(i)) Then lg = mUuTien(c(i)) Else lg = GonCua(c(i))
+                ' chi lay tu goc chu yeu la dong tu (rated: bo qua rat, rate la danh tu)
+                dau = MaDau(lg)
+                If CoMa(lg, "u") And (dau = "vt" Or dau = "v" Or dau = "vi") Then g = GlTheo(lg, "vt,v,vi")
+                If Len(g) > 0 Then Exit For
+            End If
+        Next
+        If Len(g) = 0 Then g = Mid$(gA, Len(chu) + 1)
+        ThemMa d, "q", g
+        If chu = VN("b\u1ECB ") Then ThemMa d, "b", "1"
+        Exit Sub
+    End If
+    If Not ChiCoMa(d, "n,u") Then Exit Sub
+    If KetThuc(lw, "ing") Or KetThuc(lw, "ed") Then
+        dau = "*"
+    ElseIf KetThuc(lw, "s") And Not KetThuc(lw, "ss") Then
+        dau = "s"
+    Else
+        Exit Sub
+    End If
+    TaoUngVien lw, c, kd, n
+    For i = 1 To n
+        If dau = "*" Or kd(i) = dau Then
+            If mUuTien.Exists(c(i)) Then lg = mUuTien(c(i)) Else lg = GonCua(c(i))
+            g = MaDau(lg)
+            If g = "vt" Or g = "vi" Or g = "v" Then
+                ThemMa d, "vt", GlCo(lg, "vt")
+                ThemMa d, "vi", GlCo(lg, "vi")
+                ThemMa d, "v", GlCo(lg, "v")
+                Exit Sub
+            End If
+        End If
+    Next
+End Sub
+
+' Chu bi dong / qua khu o dau nghia (da, duoc, bi) kem dau cach; "" neu khong co
+Private Function ChuBiDongDau(ByVal s As String) As String
+    Dim a() As String, i As Long
+    a = Split(VN("\u0111\u00E3 |\u0111\u01B0\u1EE3c |b\u1ECB "), "|")
+    For i = 0 To UBound(a)
+        If Left$(s, Len(a(i))) = a(i) And Len(s) > Len(a(i)) Then ChuBiDongDau = a(i): Exit Function
+    Next
+End Function
 
 ' Cac dang goc co the co. kd: n=so huu 's, s=so nhieu/ngoi 3, v=dong tu, a=so sanh, r=pho tu
 Private Sub TaoUngVien(ByVal w As String, ByRef c() As String, ByRef kd() As String, ByRef n As Long)
@@ -1584,6 +1638,10 @@ Private Sub GanTuLoai()
             t = ""
             If UBound(mc) = 0 And Len(mc(0)) > 0 Then
                 t = NhanCuaMa(mc(0))
+            ElseIf KetThuc(lw, "ed") And LaDongTuGhep(g) And (Not CoTanNguSau(nxt) Or uTag(prv) = "V") Then
+                ' -ed chi co nghia dong tu ghep (bi bat -> bat giu) ma khong co tan ngu theo sau
+                ' (injured in, affected by, Founded in) hoac dung ngay sau dong tu: van la tinh tu
+                t = "A"
             ElseIf KetThuc(lw, "ly") And CoMa(g, "r") Then
                 t = "R"
             ElseIf bk > 0 And (uLw(bk) = "to" Or KetThuc(uLw(bk), " to")) And CoMa(g, "vt,vi,v") Then
@@ -1623,8 +1681,13 @@ Private Sub GanTuLoai()
                         t = "V"
                     End If
                 ElseIf prv > 0 And (uTag(prv) = "N" Or uTag(prv) = "R") And nxt > 0 And dongTu And _
-                       (KetThuc(lw, "s") Or KetThuc(lw, "ed") Or CoMa(g, "q")) Then
+                       (KetThuc(lw, "s") Or KetThuc(lw, "ed") Or CoMa(g, "q")) And _
+                       Not TrongDS(DS_AUX, uLw(nxt)) Then
+                    ' (dung truoc tro dong tu la danh tu chinh: Energy drinks are ...)
                     t = "V"
+                ElseIf prv = 0 And KetThuc(lw, "ed") And CoMa(g, "a") And LaDanhTuSau(nxt) Then
+                    ' -ed dau cau truoc danh tu la tinh tu (Registered customers can ...)
+                    t = "A"
                 ElseIf (KetThuc(lw, "ing") Or KetThuc(lw, "ed") Or CoMa(g, "q")) And dongTu And _
                        Not (nxt = 0 And CoMa(g, "n")) Then
                     t = "V"
@@ -1697,6 +1760,11 @@ Private Sub ChonNghia()
                 ElseIf uTag(j) = "P" Or Not LaKT(uSep(j)) Then
                     thuTu = "vi,v,vt,q"
                 End If
+                ' Bi dong (were arrested, were opened and damaged): giu nghia tinh tu rieng "bi bat"
+                ' (chi khi nghia dong tu do ThemNghiaDongTuDangBienDoi them; is used -> duoc su dung)
+                If LaDongTuGhep(g) Then
+                    If LaViTriBiDong(idx) Then thuTu = "a,q,vt,v,vi"
+                End If
             Case "N": thuTu = "n,x,z"
             Case "A": thuTu = "a,x,z,q,vt,v,vi"
             Case "R": thuTu = "r,a,x"
@@ -1711,10 +1779,88 @@ Private Sub ChonNghia()
             uOut(idx) = GlTheo(g, thuTu)
             If Len(uOut(idx)) = 0 Then uOut(idx) = GlDau(g)
             If Len(uOut(idx)) = 0 Then uOut(idx) = uSrc(idx)
+            If uTag(idx) = "V" Then
+                ' Qua khu don chu dong: them "da" (announced -> da thong bao), tru nghia da co da/duoc/bi/dang
+                If LaQuaKhuDon(idx) And Len(ChuBiDongDau(uOut(idx))) = 0 And _
+                   Left$(uOut(idx), 5) <> VN("\u0111ang ") Then uOut(idx) = VN("\u0111\u00E3 ") & uOut(idx)
+            End If
             If uTag(idx) = "A" Then ThemMucSoSanh idx
         End If
     Next
 End Sub
+
+' Don vi lien truoc idx, bo qua pho tu xen giua (was not arrested); 0 neu dau cau / sau dau cau
+Private Function DonViTruoc(ByVal idx As Long) As Long
+    Dim j As Long
+    j = idx - 1
+    Do While j >= 1
+        If Not LaKT(uSep(j + 1)) Then Exit Function
+        If uTag(j) <> "R" Then DonViTruoc = j: Exit Function
+        j = j - 1
+    Loop
+End Function
+
+' Dong tu o vi tri bi dong: ngay sau BE (were arrested), hoac sau and/or ma ve trai ngay sau BE
+' (are dried and then crushed, is recycled or burned) -> ve phai cung bi dong
+Private Function LaViTriBiDong(ByVal idx As Long) As Boolean
+    Dim j As Long, k As Long
+    j = DonViTruoc(idx)
+    If j = 0 Then Exit Function
+    If uLw(j) = "and" Or uLw(j) = "or" Then
+        k = DonViTruoc(j)
+        If k = 0 Then Exit Function
+        If uTag(k) <> "V" And uTag(k) <> "A" Then Exit Function
+        j = DonViTruoc(k)
+        If j = 0 Then Exit Function
+    End If
+    LaViTriBiDong = TrongDS(" am is are was were be been being get gets got gotten getting become becomes became ", uLw(j))
+End Function
+
+' Nghia dong tu chi co do ThemNghiaDongTuDangBienDoi them vao (arrested: a:bi bat + q:bat giu),
+' khong phai dong tu san co trong tu dien (used: v:su dung)
+Private Function LaDongTuGhep(ByRef g As String) As Boolean
+    If Not CoMa(g, "q") Or CoMa(g, "vt,vi,v") Then Exit Function
+    LaDongTuGhep = (Len(ChuBiDongDau(GlCo(g, "a"))) > 0)
+End Function
+
+' Don vi nxt co the mo dau tan ngu: mao tu, dinh tu, so, dai tu, danh tu (arrested two men)
+Private Function CoTanNguSau(ByVal nxt As Long) As Boolean
+    If nxt = 0 Then Exit Function
+    If uTag(nxt) = "NUM" Or uKeep(nxt) Then CoTanNguSau = True: Exit Function
+    If TrongDS(DS_MAO, uLw(nxt)) Or TrongDS(DS_DET_SAU, uLw(nxt)) Or TrongDS(DS_DET_TRUOC, uLw(nxt)) Then CoTanNguSau = True: Exit Function
+    If TrongDS(" i you he she it we they me him her us them myself yourself himself herself itself ourselves yourselves themselves ", uLw(nxt)) Then CoTanNguSau = True: Exit Function
+    CoTanNguSau = LaDanhTuSau(nxt)
+End Function
+
+' Dong tu chia qua khu don: khong dung sau tro dong tu / to (has finished, to finished),
+' la dang q, nam trong DS_QK_BQT, hoac -ed co tu goc la dong tu (need, feed khong tinh)
+Private Function LaQuaKhuDon(ByVal idx As Long) As Boolean
+    Dim j As Long, w As String, c() As String, kd() As String, n As Long, i As Long, lg As String
+    j = DonViTruoc(idx)
+    If j > 0 Then
+        If uTag(j) = "AUX" Or uLw(j) = "to" Or KetThuc(uLw(j), " to") Then Exit Function
+    End If
+    If LaViTriBiDong(idx) Then Exit Function
+    ' never went -> khong bao gio di (khong them "da"); ca khi never dung sau dau phay
+    i = idx - 1
+    Do While i >= 1
+        If uTag(i) <> "R" Or Not LaKT(uSep(i + 1)) Then Exit Do
+        If uLw(i) = "never" Then Exit Function
+        i = i - 1
+    Loop
+    If CoMa(uGl(idx), "q") Then LaQuaKhuDon = True: Exit Function
+    w = uLw(idx)
+    If InStr(w, " ") > 0 Then w = Left$(w, InStr(w, " ") - 1)
+    If TrongDS(DS_QK_BQT, w) Then LaQuaKhuDon = True: Exit Function
+    If Not KetThuc(w, "ed") Then Exit Function
+    TaoUngVien w, c, kd, n
+    For i = 1 To n
+        If kd(i) = "v" Then
+            If mUuTien.Exists(c(i)) Then lg = mUuTien(c(i)) Else lg = GonCua(c(i))
+            If CoMa(lg, "vt,vi,v") Then LaQuaKhuDon = True: Exit Function
+        End If
+    Next
+End Function
 
 ' Chuoi tro dong tu (has not been + V, is being + V...) va gioi tu dung truoc tu khac
 '   (need to + V -> bo "to" ; tools to + V -> de ; in 2022 -> vao nam ; for 47 -> trong)
