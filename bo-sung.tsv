@@ -1,0 +1,103 @@
+word	definition
+# Tu bo sung / uu tien (ghi de nghia trong tu dien). Moi dong: tu<TAB>nghia
+# Co the ghi theo tu loai: n:=danh tu  v:=dong tu  a:=tinh tu  r:=pho tu, cach nhau bang |
+# Vi du:  fast	a:nhanh|r:nhanh
+i	d:tôi
+me	d:tôi
+my	d:của tôi
+you	d:bạn
+your	d:của bạn
+he	d:anh ấy
+him	d:anh ấy
+his	d:của anh ấy
+she	d:cô ấy
+her	d:cô ấy
+it	d:nó
+its	d:của nó
+we	d:chúng tôi
+us	d:chúng tôi
+our	d:của chúng tôi
+they	d:họ
+them	d:họ
+their	d:của họ
+this	d:này
+these	d:này
+that	d:đó
+those	d:đó
+am	v:là
+is	v:là
+are	v:là
+was	v:đã là
+were	v:đã là
+be	v:là
+been	v:đã
+being	v:đang là
+do	v:làm
+does	v:làm
+did	v:đã làm
+don't	v:không
+doesn't	v:không
+didn't	v:đã không
+can	v:có thể
+can't	v:không thể
+cannot	v:không thể
+could	v:có thể
+couldn't	v:không thể
+will	v:sẽ
+won't	v:sẽ không
+would	v:sẽ
+shall	v:sẽ
+should	v:nên
+may	v:có thể
+might	v:có thể
+must	v:phải
+have	v:có
+has	v:có
+had	v:đã có
+isn't	v:không phải là
+aren't	v:không phải là
+wasn't	v:đã không
+weren't	v:đã không
+there	r:ở đó
+of	p:của
+for	p:cho
+in	p:trong
+on	p:trên
+at	p:tại
+with	p:với
+by	p:bởi
+from	p:từ
+to	p:đến
+into	p:vào
+through	p:qua
+during	p:trong
+before	p:trước
+after	p:sau
+about	p:về
+including	p:bao gồm
+and	c:và
+or	c:hoặc
+but	c:nhưng
+because	c:vì
+so	c:vì vậy
+if	c:nếu
+than	p:hơn
+some	d:một số
+many	d:nhiều
+more	d:hơn
+most	d:hầu hết
+each	d:mỗi
+every	d:mọi
+all	d:tất cả
+no	d:không
+fast	a:nhanh|r:nhanh
+next	a:tiếp theo|r:tiếp theo
+more than	d:hơn
+built	q:xây dựng|n:sự xây dựng
+minutes	n:phút
+be able to	v:có thể
+flash sale	n:đợt giảm giá chớp nhoáng
+headquartered	a:có trụ sở
+specialise	v:chuyên về
+specialising	v:chuyên về
+specializing	v:chuyên về
