@@ -10,6 +10,14 @@
 > - **Nếu muốn dùng thì gần tới ngày thi hãy clone và cài lại**, vì lúc đó chắc đã được cập nhật.
 > - Ai hiểu rõ mình đang làm gì thì cứ tham khảo và dùng. Còn mình thì mình dùng :))
 
+## Demo dịch
+
+Bôi đen đoạn tiếng Anh → `Ctrl+Alt+Shift+D` → bản dịch (chữ xanh, in nghiêng) chèn ngay dưới đoạn gốc:
+
+![Demo dịch Anh – Việt trong Word](demo.png)
+
+*Dịch theo từ điển nên đọc hiểu được đại ý, nhưng câu văn còn cứng và có chỗ sai nghĩa (ví dụ "flash-sale" → "giảm giá chớp nhoáng", "The board" → "Bảng").*
+
 Bộ macro VBA giúp **tra từ và dịch Anh → Việt ngay trong Microsoft Word**, chạy hoàn toàn **offline**. Macro chỉ tra trong các file từ điển đi kèm, không gọi Internet hay mô hình AI nào khi chạy.
 
 Bôi đen một đoạn tiếng Anh, bấm `Ctrl+Alt+Shift+D`, bản dịch sẽ xuất hiện ngay bên dưới từng đoạn:
