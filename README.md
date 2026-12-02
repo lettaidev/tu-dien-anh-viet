@@ -2,7 +2,7 @@
 
 > [!CAUTION]
 > ## ⚠️ LƯU Ý: CHỈ ĐỂ THAM KHẢO – DÙNG THÌ TỰ CHỊU TRÁCH NHIỆM
-> - Cài thử thôi nhé , gần thi thì cài lại. Đang update thuật toán.
+> - Này v1 test thoi nên vẫn còn khá ngu. Update thuật toán sau. 
 > - **Mới code xong, chưa test hết các trường hợp**, nên dễ lỗi.
 > - Dịch **100% dựa trên từ điển + Word**: **không model, không Internet, không AI**. Vì không phải mô hình được huấn luyện nên **dịch sẽ hơi ngu và vẫn sai nghĩa** ở nhiều chỗ. Chỉ hợp với ai cần đọc hiểu đại ý. Hiểu ý thì vẫn ngon nhé , nhớ có chút tiếng anh chuyên nghành ví dụ như mấy từ kiểu "handle requests" , response ...vv thì hiểu thôi. 
 > - Lúc dịch thì nhớ nhìn cả tiếng anh nhé , tức là nhìn cả anh cả việt thì cải thiện được tính chính xác khá cao.
