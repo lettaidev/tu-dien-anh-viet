@@ -1,5 +1,15 @@
 # Từ điển Anh – Việt offline cho Microsoft Word
 
+> [!CAUTION]
+> ## ⚠️ LƯU Ý: CHỈ ĐỂ THAM KHẢO – DÙNG THÌ TỰ CHỊU TRÁCH NHIỆM
+>
+> - **Mới code xong, chưa test hết các trường hợp**, nên dễ lỗi.
+> - Dịch **100% dựa trên từ điển + Word**: **không model, không Internet, không AI**. Vì không phải mô hình được huấn luyện nên **dịch sẽ hơi ngu và vẫn sai nghĩa** ở nhiều chỗ. Chỉ hợp với ai cần đọc hiểu đại ý, kiểu như mình.
+> - **Chưa test trên mọi bản Office**: bản bản quyền, bản lậu, bản cũ… có thể chạy lỗi.
+> - Làm cho **mục đích cá nhân**. **Không chịu trách nhiệm** nếu có lỗi hay bất kỳ vấn đề gì: bị bắt lỗi khi dùng, Office tự nhiên lỗi lúc đang cần…
+> - **Nếu muốn dùng thì gần tới ngày thi hãy clone và cài lại**, vì lúc đó chắc đã được cập nhật.
+> - Ai hiểu rõ mình đang làm gì thì cứ tham khảo và dùng. Còn mình thì mình dùng :))
+
 Bộ macro VBA giúp **tra từ và dịch Anh → Việt ngay trong Microsoft Word**, chạy hoàn toàn **offline**. Macro chỉ tra trong các file từ điển đi kèm, không gọi Internet hay mô hình AI nào khi chạy.
 
 Bôi đen một đoạn tiếng Anh, bấm `Ctrl+Alt+Shift+D`, bản dịch sẽ xuất hiện ngay bên dưới từng đoạn:
