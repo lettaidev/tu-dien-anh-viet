@@ -10,6 +10,7 @@ Attribute VB_Name = "TuDienAnhViet"
 '                         Tao lai bang: python build_tudien.py anh-viet.jsonl
 '                         anh-viet-nghia.tsv nghia-thong-dung.tsv
 '   bo-sung.tsv         - (tuy chon) nghia uu tien do ban tu sua
+'   mau-cau.tsv         - (tuy chon) mau cau: there are -> co, said that -> noi rang ...
 '
 ' Cac macro dung duoc:
 '   TraTu          - tra tu / cum tu dang chon (hoac tu tai con tro)
@@ -21,6 +22,7 @@ Attribute VB_Name = "TuDienAnhViet"
 '   BangTuVung     - lap bang tu vung cho vung chon / ca tai lieu
 '   CaiDatPhimTat  - gan phim tat Ctrl+Alt+Shift + T / D / A / X / C / B
 '   NapLaiTuDien   - nap lai cac file tu dien (sau khi sua file)
+'   KiemTraDich    - chay bo cau kiem tra test-cau.tsv, ghi ket-qua-kiem-tra.txt
 '
 ' Cach dich: tach tu -> ghep cum tu co trong tu dien -> dua ve dang goc
 ' (running -> run) -> doan tu loai theo tu dung canh (ca chuoi dong tu,
@@ -33,6 +35,7 @@ Option Explicit
 Private Const DUONG_DAN_TU_DIEN As String = "D:\Users\Ngovietduc\Documents\tu-dien-anh-viet-raw\anh-viet.tsv"
 Private Const TEN_FILE_NGHIA As String = "anh-viet-nghia.tsv"
 Private Const TEN_FILE_BO_SUNG As String = "bo-sung.tsv"
+Private Const TEN_FILE_MAU_CAU As String = "mau-cau.tsv"   ' (tuy chon) mau cau: there are -> co ...
 Private Const HIEN_BAN_GOC As Boolean = True   ' DichCaTaiLieu: hien cau goc tren ban dich
 ' Cach hien ban dich khi chay DichVanBan:
 '   1 = chen ngay duoi tung doan (mac dinh)
@@ -40,6 +43,8 @@ Private Const HIEN_BAN_GOC As Boolean = True   ' DichCaTaiLieu: hien cau goc tre
 Private Const CACH_HIEN_BAN_DICH As Long = 1
 Private Const TEN_KIEU_BAN_DICH As String = "B\u1EA3n d\u1ECBch Anh-Vi\u1EC7t"   ' ten kieu doan ban dich
 Private Const CUM_TOI_DA As Long = 5           ' so tu toi da cua 1 cum tu
+Private Const TEN_FILE_KIEM_TRA As String = "test-cau.tsv"         ' bo cau kiem tra hoi quy
+Private Const TEN_FILE_KET_QUA As String = "ket-qua-kiem-tra.txt"  ' ket qua kiem tra (UTF-8)
 '--------------------------------------------------------------------
 
 Private Const SEP As String = "\n"
@@ -56,6 +61,8 @@ Private Const DS_DET_SAU As String = " my your his her its our their this that t
 Private Const DS_PREP As String = " in on at of for with by from to into through during before after over under about between without within including via across against than per since until upon onto toward towards "
 Private Const DS_AUX As String = " am is are was were be been being has have had will would can could shall should may might must do does did "
 Private Const DS_PRON As String = " i you he she it we they "
+' Pho tu nhan manh di cung tinh tu trong cum danh tu (a very good product -> san pham rat tot)
+Private Const DS_NHAN_MANH As String = " very really quite extremely highly too fairly pretty "
 
 #If VBA7 Then
 Private Declare PtrSafe Function MessageBoxW Lib "user32" (ByVal hWnd As LongPtr, ByVal lpText As LongPtr, ByVal lpCaption As LongPtr, ByVal uType As Long) As Long
@@ -75,6 +82,11 @@ Private mUuTien As Object
 Private mBoNho As Object
 Private mSo As Object
 Private mDuongDan As String
+' Che do im lang (chay kiem tra khong co nguoi): khong mo hop thoai nao
+Private mIm As Boolean
+Private mTomTatKT As String   ' tom tat theo nhom cua lan kiem tra gan nhat
+' Mau cau (mau-cau.tsv): moi mau la mang o khop + mang dau ra; lop tu @TEN -> " tu tu "
+Private mMauO() As Variant, mMauRa() As Variant, mSoMau As Long, mLop As Object
 
 ' Token cua doan dang xu ly
 Private tBd() As Long, tKt() As Long, tLoai() As Long, tN As Long
@@ -541,6 +553,7 @@ Private Function NapTuDien() As Boolean
     mCoFileNghia = NapFileNghia(thuMuc & TEN_FILE_NGHIA)
     ' 3. Bo sung cua nguoi dung + bang so dem
     NapBoSung thuMuc & TEN_FILE_BO_SUNG
+    NapMauCau thuMuc & TEN_FILE_MAU_CAU
     TaoBangSo
     mDuongDan = duongDan
     Set mBoNho = CreateObject("Scripting.Dictionary")
@@ -627,6 +640,54 @@ Private Sub NapBoSung(ByVal p As String)
     Next
 End Sub
 
+' Mau cau: dong "@TEN<TAB>tu tu" = lop tu ; dong "o1 o2<TAB>ra1|ra2" = mau. Dong sai dinh dang bi bo qua.
+Private Sub NapMauCau(ByVal p As String)
+    Dim s As String, ds() As String, i As Long, k As Long, cot() As String, o() As String, ra() As String
+    Set mLop = CreateObject("Scripting.Dictionary")
+    mSoMau = 0
+    If Not TonTaiFile(p) Then Exit Sub
+    ds = Split(Replace(DocFileUtf8(p), ChrW$(&HFEFF), ""), vbLf)
+    If UBound(ds) < 0 Then Exit Sub   ' file rong
+    ReDim mMauO(1 To UBound(ds) + 1)
+    ReDim mMauRa(1 To UBound(ds) + 1)
+    For i = 0 To UBound(ds)
+        s = Trim$(Replace(ds(i), vbCr, ""))
+        If Len(s) = 0 Or Left$(s, 1) = "#" Then GoTo TiepTuc
+        cot = Split(s, vbTab)
+        If UBound(cot) <> 1 Then GoTo TiepTuc
+        cot(0) = LCase$(GopKhoangTrang(Trim$(cot(0))))
+        If Left$(cot(0), 1) = "@" And InStr(cot(0), " ") = 0 Then
+            mLop(cot(0)) = " " & LCase$(GopKhoangTrang(Trim$(cot(1)))) & " "
+        Else
+            o = Split(cot(0), " ")
+            ra = Split(Trim$(cot(1)), "|")
+            For k = 0 To UBound(ra)
+                ra(k) = Trim$(ra(k))
+            Next
+            If UBound(o) = UBound(ra) And MauHopLe(o) Then
+                mSoMau = mSoMau + 1
+                mMauO(mSoMau) = o
+                mMauRa(mSoMau) = ra
+            End If
+        End If
+TiepTuc:
+    Next
+End Sub
+
+' Cac o cua 1 mau deu doc duoc: {TAG} dong ngoac, @TEN / tu khong rong
+Private Function MauHopLe(ByRef o() As String) As Boolean
+    Dim k As Long, oi As String
+    For k = 0 To UBound(o)
+        oi = o(k)
+        If Left$(oi, 1) = "^" Then oi = Mid$(oi, 2)
+        If Len(oi) = 0 Or oi = "@" Then Exit Function
+        If Left$(oi, 1) = "{" Then
+            If Len(oi) < 3 Or Right$(oi, 1) <> "}" Then Exit Function
+        End If
+    Next
+    MauHopLe = True
+End Function
+
 ' Chuoi co bat dau bang ma tu loai (n: / vt: / a: ...) hay khong
 Private Function CoMaDau(ByVal v As String) As Boolean
     Dim p As Long
@@ -703,6 +764,7 @@ Private Function TonTaiFile(ByVal p As String) As Boolean
 End Function
 
 Private Function ChonFileTuDien() As String
+    If mIm Then Exit Function   ' chay kiem tra tu dong: khong mo hop chon file
     HopThoai VN("Kh\u00F4ng th\u1EA5y file t\u1EEB \u0111i\u1EC3n t\u1EA1i:") & vbCrLf & DUONG_DAN_TU_DIEN & vbCrLf & vbCrLf & _
         VN("H\u00E3y ch\u1ECDn file anh-viet.tsv \u1EDF b\u01B0\u1EDBc ti\u1EBFp theo."), MB_ICONWARN
     With Application.FileDialog(3)
@@ -755,6 +817,7 @@ End Function
 '  n danh tu, vt ngoai dong tu, vi noi dong tu, v dong tu, a tinh tu,
 '  r pho tu, p gioi tu, c lien tu, d dai tu, i than tu, x khong ro,
 '  z chuyen nganh, q dang qua khu bat quy tac
+'  b:1 (bo-sung.tsv) dong tu bat loi: bi dong dung "bi" thay "duoc" (was cancelled -> bi huy)
 '=====================================================================
 
 Private Function GonCua(ByVal k As String) As String
@@ -805,7 +868,7 @@ Private Sub ThemMa(ByRef gl As String, ByVal ma As String, ByVal g As String)
     gl = gl & ma & ":" & g
 End Sub
 
-' Danh sach ma tu loai co trong chuoi (bo ma i va u), dang mang
+' Danh sach ma tu loai co trong chuoi (bo ma i, u va b = co dong tu bat loi), dang mang
 Private Function CacMa(ByRef gl As String) As String()
     Dim a() As String, i As Long, p As Long, r() As String, n As Long, ma As String
     ReDim r(0 To 0)
@@ -817,7 +880,7 @@ Private Function CacMa(ByRef gl As String) As String()
         p = InStr(a(i), ":")
         If p > 1 Then
             ma = Left$(a(i), p - 1)
-            If ma <> "i" And ma <> "u" Then
+            If ma <> "i" And ma <> "u" And ma <> "b" Then
                 r(n) = ma
                 n = n + 1
             End If
@@ -831,7 +894,7 @@ Private Function CacMa(ByRef gl As String) As String()
     CacMa = r
 End Function
 
-' Ma tu loai dau tien (thong dung nhat) - bo qua i, u
+' Ma tu loai dau tien (thong dung nhat) - bo qua i, u, b
 Private Function MaDau(ByRef gl As String) As String
     Dim mc() As String
     mc = CacMa(gl)
@@ -1183,6 +1246,7 @@ Private Function DichCau(ByVal txt As String) As String
     Dim src As String, khoa As String, gl As String, w As String, lw As String
     Dim ok As Boolean, dauCau As Boolean, tenRieng As Boolean, duoi As String
     Dim tc() As Long
+    txt = MoRongVietTat(txt)
     TachToken txt
     If tN = 0 Then DichCau = txt: Exit Function
     uN = 0
@@ -1302,7 +1366,86 @@ Private Function DichCau(ByVal txt As String) As String
     ' ---- 3. Doan tu loai, 4. chon nghia, 5. dao cum danh tu, 6. ghep chuoi
     GanTuLoai
     ChonNghia
+    DoiCauHoi duoi
+    ApDungMauCau
+    GiaiTroDongTuVaGioiTu
     DichCau = GhepKetQua() & duoi
+End Function
+
+' Mo rong dang viet tat truoc khi tach tu de cac quy tac tro dong tu ap dung duoc:
+'   can't / cannot -> can not, don't -> do not, they're -> they are, it's -> it is.
+' Nhan ca dau nhay thang (') va nhay cong (U+2019, Word tu doi khi go). Giu chu hoa dau
+' (Don't -> Do not). 's so huu (company's, John's) va let's giu nguyen.
+Private Function MoRongVietTat(ByVal s As String) As String
+    Dim i As Long, L As Long, st As Long, ch As String, w As String, r As String, coNhay As Boolean
+    If InStr(s, "'") = 0 And InStr(s, ChrW$(8217)) = 0 And InStr(1, s, "cannot", vbTextCompare) = 0 Then
+        MoRongVietTat = s
+        Exit Function
+    End If
+    L = Len(s)
+    i = 1
+    Do While i <= L
+        ch = Mid$(s, i, 1)
+        If LaChuMoi(ch) Then
+            st = i
+            coNhay = False
+            i = i + 1
+            Do While i <= L
+                ch = Mid$(s, i, 1)
+                If LaChuMoi(ch) Then
+                    i = i + 1
+                ElseIf (ch = "'" Or ch = ChrW$(8217)) And i < L Then
+                    If LaChuMoi(Mid$(s, i + 1, 1)) Then coNhay = True: i = i + 2 Else Exit Do
+                Else
+                    Exit Do
+                End If
+            Loop
+            w = Mid$(s, st, i - st)
+            If coNhay Or LCase$(w) = "cannot" Then w = MoRongTu(w)
+            r = r & w
+        Else
+            r = r & ch
+            i = i + 1
+        End If
+    Loop
+    MoRongVietTat = r
+End Function
+
+' Mo rong 1 tu viet tat; tu khong phai viet tat tra ve nguyen ban
+Private Function MoRongTu(ByVal w As String) As String
+    Dim lw As String, r As String
+    lw = ChuanHoa(w)
+    Select Case lw
+    Case "can't", "cannot": r = "can not"
+    Case "won't": r = "will not"
+    Case "shan't": r = "shall not"
+    Case "ain't": r = "is not"
+    Case "it's", "that's", "there's", "here's", "what's", "who's", "where's", "he's", "she's"
+        r = Left$(lw, Len(lw) - 2) & " is"
+    Case Else
+        If KetThuc(lw, "n't") Then
+            r = Left$(lw, Len(lw) - 3) & " not"
+        ElseIf KetThuc(lw, "'re") Then
+            r = Left$(lw, Len(lw) - 3) & " are"
+        ElseIf KetThuc(lw, "'ve") Then
+            r = Left$(lw, Len(lw) - 3) & " have"
+        ElseIf KetThuc(lw, "'ll") Then
+            r = Left$(lw, Len(lw) - 3) & " will"
+        ElseIf KetThuc(lw, "'m") Then
+            r = Left$(lw, Len(lw) - 2) & " am"
+        ElseIf KetThuc(lw, "'d") Then
+            r = Left$(lw, Len(lw) - 2) & " would"
+        Else
+            MoRongTu = w
+            Exit Function
+        End If
+    End Select
+    If Len(w) > 1 And StrComp(w, UCase$(w), vbBinaryCompare) = 0 Then
+        r = UCase$(r)          ' DON'T -> DO NOT
+    ElseIf LaHoa(w) Then
+        r = VietHoa(r)         ' Don't -> Do not
+    End If
+    MoRongTu = r
 End Function
 
 ' Tu viet hoa chu dau, co the thuoc 1 cum viet hoa
@@ -1568,52 +1711,381 @@ Private Sub ChonNghia()
             uOut(idx) = GlTheo(g, thuTu)
             If Len(uOut(idx)) = 0 Then uOut(idx) = GlDau(g)
             If Len(uOut(idx)) = 0 Then uOut(idx) = uSrc(idx)
+            If uTag(idx) = "A" Then ThemMucSoSanh idx
         End If
     Next
-    ' Tro dong tu / gioi tu dung truoc tu khac:
-    '   has + dong tu -> da ; is ...ing -> dang ; was ...ed -> duoc ; is + tinh tu -> (bo "la")
-    '   need to + dong tu -> (bo "to") ; tools to + dong tu -> de ; in 2022 -> vao nam ; for 47 -> trong
-    For idx = 1 To uN
-        If uTag(idx) = "AUX" Or uTag(idx) = "P" Then
-            j = idx + 1
-            Do While j <= uN
-                If uTag(j) <> "R" Or Not LaKT(uSep(j)) Then Exit Do
-                j = j + 1
-            Loop
-            If j <= uN Then
+End Sub
+
+' Chuoi tro dong tu (has not been + V, is being + V...) va gioi tu dung truoc tu khac
+'   (need to + V -> bo "to" ; tools to + V -> de ; in 2022 -> vao nam ; for 47 -> trong)
+Private Sub GiaiTroDongTuVaGioiTu()
+    Dim idx As Long
+    idx = 1
+    Do While idx <= uN
+        If uTag(idx) = "AUX" Then
+            idx = GiaiChuoiTroDongTu(idx)
+        Else
+            If uTag(idx) = "P" Then GiaiGioiTu idx
+            idx = idx + 1
+        End If
+    Loop
+End Sub
+
+' Gioi tu dung truoc so / dong tu: in 2022 -> vao nam ; for 47 -> trong ; to + V -> de / (bo)
+Private Sub GiaiGioiTu(ByVal idx As Long)
+    Dim j As Long
+    j = idx + 1
+    Do While j <= uN
+        If uTag(j) <> "R" Or Not LaKT(uSep(j)) Then Exit Do
+        j = j + 1
+    Loop
+    If j > uN Then Exit Sub
+    If Not LaKT(uSep(j)) Then Exit Sub
+    If uTag(j) = "NUM" And uLoai(j) = 2 Then
+        If uLw(idx) = "in" And (uSrc(j) Like "####") Then
+            If Val(uSrc(j)) >= 1800 And Val(uSrc(j)) <= 2100 Then uOut(idx) = VN("v\u00E0o n\u0103m")
+        ElseIf uLw(idx) = "for" Then
+            uOut(idx) = "trong"
+        End If
+    ElseIf uTag(j) = "V" And uLw(idx) = "to" Then
+        If idx > 1 And LaKT(uSep(idx)) And (uTag(idx - 1) = "V" Or uTag(idx - 1) = "A") Then
+            uOut(idx) = ""
+        Else
+            uOut(idx) = VN("\u0111\u1EC3")
+        End If
+    End If
+End Sub
+
+' Chuoi tro dong tu: AUX (not | pho tu | AUX)* + dong tu chinh -> 1 cum tieng Viet dat o AUX dau:
+'   has not been shipped -> chua duoc ; is being developed -> dang duoc ; will have been fixed -> se duoc
+'   can not -> khong the ; did not -> khong ; is (not) ready -> (khong) ; it's been a long day -> da la
+'   were fired / was cancelled -> bi (nghia dong tu bat dau bang "bi", hoac tu goc co ma b:1)
+' Nghia dong tu chinh da co san "da / duoc / bi / dang" (had bought = "da mua") thi bo phan lap.
+' Cac AUX khac va "not" ra rong; pho tu khac (already, still) giu nguyen. Tra ve chi so sau chuoi.
+Private Function GiaiChuoiTroDongTu(ByVal idx As Long) As Long
+    Dim k As Long, h As Long, cuoi As Long, q As Long, soAux As Long, iModal As Long
+    Dim neg As Boolean, perf As Boolean, hadPerf As Boolean, prog As Boolean, bdong As Boolean
+    Dim fut As Boolean, laBe As Boolean, dauDT As Boolean, negDung As Boolean, coBi As Boolean
+    Dim dau As String, sau As String, chinh As String, w As String, iNever As Long
+    ' 1. Pham vi chuoi: cac AUX / pho tu lien nhau sau idx
+    k = idx + 1
+    Do While k <= uN
+        If Not LaKT(uSep(k)) Then Exit Do
+        If uTag(k) <> "AUX" And uTag(k) <> "R" Then Exit Do
+        k = k + 1
+    Loop
+    cuoi = idx
+    For q = idx To k - 1
+        If uTag(q) = "AUX" Then cuoi = q: soAux = soAux + 1
+        If uLw(q) = "not" Then neg = True
+        If uLw(q) = "never" Then iNever = q
+    Next
+    laBe = TrongDS(" am is are was were be been being ", uLw(cuoi))
+    ' 2. Dong tu chinh ngay sau chuoi (hoac tinh tu vi ngu sau BE: is not ready)
+    If k <= uN Then
+        If LaKT(uSep(k)) Then
+            If uTag(k) = "V" Then
+                h = k: dauDT = True
+            ElseIf uTag(k) = "A" And (KetThuc(uLw(k), "ed") Or KetThuc(uLw(k), "en")) Then
+                h = k: dauDT = True
+            ElseIf laBe And (uTag(k) = "A" Or uTag(k) = "X") Then
+                h = k
+            End If
+        End If
+    End If
+    ' 1 AUX dung truoc danh tu / dai tu (has a car, do you): giu nghia rieng cua AUX
+    If h = 0 And soAux = 1 And Not neg Then GiaiChuoiTroDongTu = idx + 1: Exit Function
+    ' 3. Thi / the / phu dinh
+    For q = idx To cuoi
+        If uTag(q) = "AUX" Then
+            w = uLw(q)
+            Select Case w
+            Case "has", "have", "had"
+                ' AUX cuoi khong co dong tu chinh la dong tu "co" (has not a car)
+                If h > 0 Or q < cuoi Then
+                    perf = True
+                    If w = "had" Then hadPerf = True
+                End If
+            Case "been": perf = True
+            Case "being": prog = True
+            Case "will", "shall", "would": fut = True
+            Case "can", "could", "may", "might", "must", "should"
+                If iModal = 0 Then iModal = q
+            End Select
+        End If
+    Next
+    If dauDT Then
+        If KetThuc(uLw(h), "ing") Then
+            If laBe Then prog = True
+        ElseIf laBe Then
+            bdong = True
+        End If
+    End If
+    If bdong Then coBi = (Left$(uOut(h), 3) = VN("b\u1ECB ")) Or CoMaBiDong(h)
+    ' has never + V -> chua bao gio
+    If iNever > 0 And perf And Not neg Then neg = True: uOut(iNever) = VN("bao gi\u1EDD")
+    ' 4. Ghep: modal -> se -> da/chua -> khong dat o AUX dau; dang -> duoc/bi dat o AUX cuoi
+    '    (pho tu xen giua giu dung cho: will also be updated -> se cung duoc cap nhat)
+    If iModal > 0 Then
+        If neg Then
+            Select Case uLw(iModal)
+            Case "can", "could": dau = VN("kh\u00F4ng th\u1EC3")
+            Case "should": dau = VN("kh\u00F4ng n\u00EAn")
+            Case "must": dau = VN("kh\u00F4ng \u0111\u01B0\u1EE3c")
+            Case Else: dau = uOut(iModal) & VN(" kh\u00F4ng")
+            End Select
+            negDung = True
+        Else
+            dau = uOut(iModal)
+        End If
+    End If
+    If fut Then dau = NoiCum(dau, VN("s\u1EBD"))
+    If perf And Not fut Then
+        If neg And Not negDung Then
+            If hadPerf Then dau = NoiCum(dau, VN("\u0111\u00E3 kh\u00F4ng")) Else dau = NoiCum(dau, VN("ch\u01B0a"))
+            negDung = True
+        ElseIf Not prog Then
+            dau = NoiCum(dau, VN("\u0111\u00E3"))
+        End If
+    End If
+    If neg And Not negDung Then dau = NoiCum(dau, VN("kh\u00F4ng")): negDung = True
+    If prog Then sau = VN("\u0111ang")
+    If bdong Then
+        If coBi Then sau = NoiCum(sau, VN("b\u1ECB")) Else sau = NoiCum(sau, VN("\u0111\u01B0\u1EE3c"))
+    End If
+    ' Khong co dong tu chinh: AUX cuoi la dong tu chinh. BE truoc danh tu -> "la"
+    ' (is not a car -> khong phai la); truoc noi chon / pho tu -> bo (is not here -> khong o day)
+    If h = 0 Then
+        Select Case uLw(cuoi)
+        Case "am", "is", "are", "was", "were", "be", "been", "being"
+            If LaDanhTuDungSau(k) Then
+                If neg And Not perf And Not fut And iModal = 0 Then chinh = VN("ph\u1EA3i l\u00E0") Else chinh = VN("l\u00E0")
+            End If
+        Case "has", "have", "had"
+            chinh = uOut(cuoi)
+        End Select
+        sau = NoiCum(sau, chinh)
+    End If
+    For q = idx To k - 1
+        If uTag(q) = "AUX" Or uLw(q) = "not" Then uOut(q) = ""
+    Next
+    If cuoi = idx Then
+        uOut(idx) = NoiCum(dau, sau)
+    Else
+        uOut(idx) = dau
+        uOut(cuoi) = sau
+    End If
+    If dauDT Then
+        If Len(dau) + Len(sau) > 0 Then uOut(h) = BoDauThoiThe(uOut(h))
+        uTag(h) = "V"   ' khong de dao cum danh tu keo dong tu vao (has finished tests)
+    End If
+    GiaiChuoiTroDongTu = k
+End Function
+
+' Don vi k (ngay sau chuoi) la danh tu / mao tu / dai tu / so
+Private Function LaDanhTuDungSau(ByVal k As Long) As Boolean
+    If k > uN Then Exit Function
+    If Not LaKT(uSep(k)) Then Exit Function
+    LaDanhTuDungSau = TrongDS(" ART DET N PRON NUM ", uTag(k))
+End Function
+
+Private Function NoiCum(ByVal a As String, ByVal b As String) As String
+    If Len(a) = 0 Then NoiCum = b Else If Len(b) = 0 Then NoiCum = a Else NoiCum = a & " " & b
+End Function
+
+' Bo 1 tu chi thi/the o dau nghia dong tu khi chuoi tro dong tu da dua ra (da mua -> mua)
+Private Function BoDauThoiThe(ByVal s As String) As String
+    Dim a() As String, i As Long
+    a = Split(VN("\u0111\u00E3 |\u0111\u01B0\u1EE3c |b\u1ECB |\u0111ang "), "|")
+    For i = 0 To UBound(a)
+        If Left$(s, Len(a(i))) = a(i) And Len(s) > Len(a(i)) Then BoDauThoiThe = Mid$(s, Len(a(i)) + 1): Exit Function
+    Next
+    BoDauThoiThe = s
+End Function
+
+' Dong tu mang nghia bat loi (cancel, delay...): ma b:1 tren chinh tu hoac tren tu goc (bo-sung.tsv)
+Private Function CoMaBiDong(ByVal h As Long) As Boolean
+    Dim c() As String, kd() As String, n As Long, i As Long, lg As String
+    If CoMa(uGl(h), "b") Then CoMaBiDong = True: Exit Function
+    TaoUngVien uLw(h), c, kd, n
+    For i = 1 To n
+        If kd(i) = "v" Then
+            If mUuTien.Exists(c(i)) Then lg = mUuTien(c(i)) Else lg = GonCua(c(i))
+            If CoMa(lg, "b") Then CoMaBiDong = True: Exit Function
+        End If
+    Next
+End Function
+
+' So sanh hon / nhat cua tinh tu: quieter -> yen tinh hon, smartest -> thong minh nhat,
+' more expensive -> dat hon, the most popular -> pho bien nhat (more / most ra rong, thanh pho tu
+' de chuoi tro dong tu bo "la": is more expensive -> dat hon). Tu co nghia rieng (faster = nhanh hon,
+' honest, clever) khong them. "hon hon" truoc than duoc BoLapTuChucNang gop lai.
+Private Sub ThemMucSoSanh(ByVal idx As Long)
+    Dim lw As String, muc As String, p As Long, c() As String, kd() As String, n As Long, i As Long, lg As String
+    lw = uLw(idx)
+    If InStr(lw, " ") > 0 Then Exit Sub
+    p = 0
+    If idx > 1 Then
+        If LaKT(uSep(idx)) Then p = idx - 1
+    End If
+    If p > 0 Then
+        Select Case uLw(p)
+        Case "more": muc = VN("h\u01A1n"): uOut(p) = ""
+        Case "less": muc = VN("h\u01A1n"): uOut(p) = VN("\u00EDt")
+        Case "most": muc = VN("nh\u1EA5t"): uOut(p) = ""
+        Case "least": muc = VN("nh\u1EA5t"): uOut(p) = VN("\u00EDt")
+        End Select
+        If Len(muc) > 0 Then uTag(p) = "R"
+    End If
+    If Len(muc) = 0 Then
+        If KetThuc(lw, "er") Then
+            muc = VN("h\u01A1n")
+        ElseIf KetThuc(lw, "est") Then
+            muc = VN("nh\u1EA5t")
+        Else
+            Exit Sub
+        End If
+        If mUuTien.Exists(lw) Or Len(GonCua(lw)) > 0 Then Exit Sub
+        TaoUngVien lw, c, kd, n
+        For i = 1 To n
+            If kd(i) = "a" Then
+                If mUuTien.Exists(c(i)) Then lg = mUuTien(c(i)) Else lg = GonCua(c(i))
+                If Len(GlCo(lg, "a")) > 0 Then Exit For
+            End If
+        Next
+        If i > n Then Exit Sub
+    End If
+    If InStr(" " & uOut(idx) & " ", " " & muc & " ") = 0 Then uOut(idx) = uOut(idx) & " " & muc
+End Sub
+
+' Pho tu nhan manh (very, really) dung ngay truoc tinh tu
+Private Function LaNhanManh(ByVal k As Long) As Boolean
+    If k < 1 Or k >= uN Then Exit Function
+    If uTag(k) <> "R" Or Not TrongDS(DS_NHAN_MANH, uLw(k)) Then Exit Function
+    LaNhanManh = (uTag(k + 1) = "A" And uSep(k + 1) = " ")
+End Function
+
+' Ap dung mau-cau.tsv: quet trai -> phai, tai moi vi tri thu cac mau theo thu tu file.
+' O thay nghia -> tu loai "PAT" (khong bi dao cum danh tu); o "-" -> rong, thanh pho tu
+' (chuoi tro dong tu bo qua duoc: is as fast as -> nhanh nhu); o "=" giu nguyen.
+Private Sub ApDungMauCau()
+    Dim i As Long, m As Long, k As Long, o As Variant, ra As Variant
+    If mSoMau = 0 Then Exit Sub
+    i = 1
+    Do While i <= uN
+        For m = 1 To mSoMau
+            If KhopMau(m, i) Then Exit For
+        Next
+        If m <= mSoMau Then
+            o = mMauO(m): ra = mMauRa(m)
+            For k = 0 To UBound(o)
+                Select Case ra(k)
+                Case "="
+                Case "-": uOut(i + k) = "": uTag(i + k) = "R"
+                Case Else: uOut(i + k) = ra(k): uTag(i + k) = "PAT"
+                End Select
+            Next
+            i = i + UBound(o) + 1
+        Else
+            i = i + 1
+        End If
+    Loop
+End Sub
+
+Private Function KhopMau(ByVal m As Long, ByVal i As Long) As Boolean
+    Dim o As Variant, k As Long, u As Long, oi As String
+    o = mMauO(m)
+    If i + UBound(o) > uN Then Exit Function
+    For k = 0 To UBound(o)
+        u = i + k
+        If k > 0 Then
+            If Not LaKT(uSep(u)) Then Exit Function
+        End If
+        If uTag(u) = "PAT" Then Exit Function
+        oi = o(k)
+        ' ^ = o phai dung dau cau (^there @BE: "There are ..." nhung khong "standing there is")
+        If Left$(oi, 1) = "^" Then
+            If Not DauCauDV(u) Then Exit Function
+            oi = Mid$(oi, 2)
+        End If
+        If Left$(oi, 1) = "@" Then
+            If Not mLop.Exists(oi) Then Exit Function
+            If Not TrongDS(mLop(oi), uLw(u)) Then Exit Function
+        ElseIf Left$(oi, 1) = "{" Then
+            If uTag(u) <> UCase$(Mid$(oi, 2, Len(oi) - 2)) Then Exit Function
+        ElseIf InStr(1, "|" & oi & "|", "|" & uLw(u) & "|", vbBinaryCompare) = 0 Or Len(uLw(u)) = 0 Then
+            Exit Function
+        End If
+    Next
+    KhopMau = True
+End Function
+
+' Cau hoi yes/no (Do you have ...? / Can you help me? / Is the system ready?): dua AUX dau cau
+' ra sau chu ngu (dai tu hoac cum danh tu) de chuoi tro dong tu dich nhu cau ke, them "khong"
+' truoc dau ?. Cau bat dau bang tu de hoi (What do you need?) khong doi.
+Private Sub DoiCauHoi(ByVal duoi As String)
+    Dim s As Long, t As Long, e As Long, j As Long, cuoiCN As Long, ketThuc As String
+    s = 1
+    Do While s <= uN
+        t = s + 1
+        Do While t <= uN
+            If DauCauDV(t) Then Exit Do
+            t = t + 1
+        Loop
+        e = t - 1
+        If t > uN Then ketThuc = duoi Else ketThuc = uSep(t)
+        If uTag(s) = "AUX" And Left$(LTrim$(ketThuc), 1) = "?" Then
+            cuoiCN = 0
+            j = s + 1
+            If j <= e Then
                 If LaKT(uSep(j)) Then
-                    v = uLw(j)
-                    If uTag(idx) = "P" And uTag(j) = "NUM" And uLoai(j) = 2 Then
-                        If uLw(idx) = "in" And (uSrc(j) Like "####") Then
-                            If Val(uSrc(j)) >= 1800 And Val(uSrc(j)) <= 2100 Then uOut(idx) = VN("v\u00E0o n\u0103m")
-                        ElseIf uLw(idx) = "for" Then
-                            uOut(idx) = "trong"
-                        End If
-                    ElseIf uTag(idx) = "AUX" And TrongDS(" is are am was were ", uLw(idx)) And _
-                           (uTag(j) = "A" Or uTag(j) = "X") And Not (KetThuc(v, "ed") Or KetThuc(v, "en")) Then
-                        uOut(idx) = ""
-                    ElseIf uTag(j) = "V" Or (uTag(j) = "A" And uTag(idx) = "AUX" And (KetThuc(v, "ed") Or KetThuc(v, "en"))) Then
-                        If uLw(idx) = "to" Then
-                            If idx > 1 And LaKT(uSep(idx)) And (uTag(idx - 1) = "V" Or uTag(idx - 1) = "A") Then
-                                uOut(idx) = ""
-                            Else
-                                uOut(idx) = VN("\u0111\u1EC3")
-                            End If
-                        ElseIf uTag(idx) = "AUX" Then
-                            Select Case uLw(idx)
-                            Case "has", "have", "had"
-                                uOut(idx) = VN("\u0111\u00E3")
-                            Case "am", "is", "are", "was", "were", "be", "been"
-                                If KetThuc(v, "ing") Then uOut(idx) = VN("\u0111ang") Else uOut(idx) = VN("\u0111\u01B0\u1EE3c")
-                            Case "do", "does", "did"
-                                uOut(idx) = ""
-                            End Select
-                        End If
+                    If uTag(j) = "PRON" Or uLw(j) = "there" Then
+                        cuoiCN = j   ' Is there a problem? -> there is a problem -> co van de
+                    Else
+                        Do While j <= e
+                            If Not LaKT(uSep(j)) Or Not TrongDS(" ART DET A N NUM ", uTag(j)) Then Exit Do
+                            If uTag(j) = "N" Then cuoiCN = j
+                            j = j + 1
+                        Loop
                     End If
                 End If
             End If
+            If cuoiCN > 0 And cuoiCN < e Then
+                ' AUX ra sau chu ngu (phan cach giu nguyen vi tri)
+                For j = s To cuoiCN - 1
+                    DoiChoDV j, j + 1
+                Next
+                ChenDonVi e + 1, VN("kh\u00F4ng")
+                t = t + 1
+            End If
         End If
+        s = t
+    Loop
+End Sub
+
+' Doi cho noi dung 2 don vi (khong doi phan cach dung truoc)
+Private Sub DoiChoDV(ByVal a As Long, ByVal b As Long)
+    Dim s As String, f As Boolean, n As Long
+    s = uSrc(a): uSrc(a) = uSrc(b): uSrc(b) = s
+    s = uLw(a): uLw(a) = uLw(b): uLw(b) = s
+    s = uGl(a): uGl(a) = uGl(b): uGl(b) = s
+    s = uTag(a): uTag(a) = uTag(b): uTag(b) = s
+    s = uOut(a): uOut(a) = uOut(b): uOut(b) = s
+    f = uKeep(a): uKeep(a) = uKeep(b): uKeep(b) = f
+    f = uTc(a): uTc(a) = uTc(b): uTc(b) = f
+    n = uLoai(a): uLoai(a) = uLoai(b): uLoai(b) = n
+End Sub
+
+' Chen 1 don vi chi co ban dich (tu loai PAT) vao vi tri pos
+Private Sub ChenDonVi(ByVal pos As Long, ByVal txt As String)
+    Dim q As Long
+    ThemDV " ", "", 0   ' them 1 o cuoi (tu mo rong mang)
+    For q = uN To pos + 1 Step -1
+        DoiChoDV q, q - 1
+        uSep(q) = uSep(q - 1)
     Next
+    uSep(pos) = " ": uSrc(pos) = "": uLw(pos) = "": uGl(pos) = "": uTag(pos) = "PAT"
+    uOut(pos) = txt: uKeep(pos) = False: uTc(pos) = False: uLoai(pos) = 0
 End Sub
 
 ' Dao cum danh tu theo trat tu tieng Viet va ghep thanh chuoi
@@ -1630,7 +2102,7 @@ Private Function GhepKetQua() As String
         If uTag(idx) = "DET" And TrongDS(DS_DET_SAU, uLw(idx)) Then det = idx: j = idx + 1
         k = j
         Do While k <= uN
-            If uTag(k) <> "A" And uTag(k) <> "N" Then Exit Do
+            If uTag(k) <> "A" And uTag(k) <> "N" And Not LaNhanManh(k) Then Exit Do
             If k = j Then
                 If det > 0 And uSep(k) <> " " Then Exit Do
             Else
@@ -1643,13 +2115,18 @@ Private Function GhepKetQua() As String
             k = k - 1
         Loop
         If k - j >= 2 Or (det > 0 And k - j >= 1) Then
+            ' Dao thu tu; cap [nhan manh][tinh tu] giu nguyen thu tu (rat tot)
             s = ""
-            For q = k - 1 To j Step -1
-                If Len(uOut(q)) > 0 Then
-                    If Len(s) > 0 Then s = s & " "
-                    s = s & uOut(q)
+            q = k - 1
+            Do While q >= j
+                If q > j And LaNhanManh(q - 1) Then
+                    s = NoiCum(s, NoiCum(uOut(q - 1), uOut(q)))
+                    q = q - 2
+                Else
+                    s = NoiCum(s, uOut(q))
+                    q = q - 1
                 End If
-            Next
+            Loop
             If det > 0 Then
                 If Len(uOut(det)) > 0 Then s = s & " " & uOut(det)
                 soO = soO + 1: oSep(soO) = uSep(det): oTxt(soO) = s
@@ -1688,8 +2165,24 @@ Private Function GhepKetQua() As String
             res = res & sp & txt
         End If
     Next
-    If coCho Then res = res & cho
-    GhepKetQua = res
+    If coCho And Not LaKT(cho) Then res = res & cho   ' don vi cuoi rong (I do not.): bo khoang trang thua
+    GhepKetQua = BoLapTuChucNang(res)
+End Function
+
+' Bo tu chuc nang lap lien nhau sinh ra khi ghep nghia (da da mua, duoc duoc): giu tu dau
+Private Function BoLapTuChucNang(ByVal s As String) As String
+    Dim a() As String, i As Long, r As String, ds As String
+    ds = " " & VN("\u0111\u00E3 \u0111\u01B0\u1EE3c s\u1EBD \u0111ang l\u00E0 h\u01A1n") & " "
+    a = Split(s, " ")
+    r = a(0)
+    For i = 1 To UBound(a)
+        If Len(a(i)) > 0 And LCase$(a(i)) = LCase$(a(i - 1)) And InStr(1, ds, " " & LCase$(a(i)) & " ", vbBinaryCompare) > 0 Then
+            ' bo tu lap
+        Else
+            r = r & " " & a(i)
+        End If
+    Next
+    BoLapTuChucNang = r
 End Function
 
 '=====================================================================
@@ -1816,6 +2309,123 @@ Private Function LayPhienAm(ByVal def As String) As String
 End Function
 
 '=====================================================================
+'                       KIEM TRA DICH (HOI QUY)
+'  test-cau.tsv (UTF-8): nhom <TAB> cau tieng Anh <TAB> ban dich mong doi
+'  (nhieu dap an cach nhau |). Dong bat dau bang # va dong trong bi bo qua.
+'  So sanh: bo khoang trang 2 dau + gop khoang trang, con lai phan biet hoa/thuong.
+'=====================================================================
+
+' Chay kiem tra trong Word, hien tong ket
+Public Sub KiemTraDich()
+    Dim kq As String
+    If Not NapTuDien() Then Exit Sub
+    kq = ChayKiemTra()
+    If Left$(kq, 4) = "ERR:" Then
+        HopThoai kq, MB_ICONWARN
+    Else
+        HopThoai VN("Ki\u1EC3m tra d\u1ECBch: ") & kq & VN(" c\u00E2u \u0111\u1EA1t") & vbCrLf & vbCrLf & _
+            mTomTatKT & vbCrLf & VN("Chi ti\u1EBFt: ") & ThuMucTuDien() & TEN_FILE_KET_QUA
+    End If
+End Sub
+
+' Chay kiem tra khong hien hop thoai (dung tu PowerShell / COM).
+' Tra ve "dat/tong", hoac "ERR: ..." neu khong nap duoc tu dien / file kiem tra.
+' Ghi ket-qua-kiem-tra.txt canh file tu dien, moi dong:
+'   PASS|FAIL <TAB> nhom <TAB> cau goc <TAB> ban dich <TAB> mong doi
+Public Function ChayKiemTra(Optional ByVal nhom As String = "") As String
+    Dim thuMuc As String, s As String, ds() As String, i As Long, cot() As String
+    Dim nhomDong As String, en As String, mongDoi As String, dich As String
+    Dim dem As Long, dat As Long, ok As Boolean, ra() As String, nRa As Long
+    Dim tongN As Object, datN As Object, k As Variant
+    mIm = True
+    mTomTatKT = ""
+    On Error GoTo Loi
+    If Not NapTuDien() Then ChayKiemTra = "ERR: khong nap duoc tu dien": GoTo Xong
+    If Not mCoFileNghia Then ChayKiemTra = "ERR: thieu file " & TEN_FILE_NGHIA: GoTo Xong
+    thuMuc = ThuMucTuDien()
+    If Not TonTaiFile(thuMuc & TEN_FILE_KIEM_TRA) Then ChayKiemTra = "ERR: thieu file " & thuMuc & TEN_FILE_KIEM_TRA: GoTo Xong
+    s = Replace(DocFileUtf8(thuMuc & TEN_FILE_KIEM_TRA), ChrW$(&HFEFF), "")
+    ds = Split(s, vbLf)
+    ReDim ra(0 To UBound(ds) + 1)
+    Set tongN = CreateObject("Scripting.Dictionary")
+    Set datN = CreateObject("Scripting.Dictionary")
+    For i = 0 To UBound(ds)
+        s = Replace(ds(i), vbCr, "")
+        If Len(Trim$(s)) = 0 Or Left$(LTrim$(s), 1) = "#" Then GoTo TiepTuc
+        cot = Split(s, vbTab)
+        If UBound(cot) < 1 Then GoTo TiepTuc
+        nhomDong = Trim$(cot(0)): en = Trim$(cot(1))
+        If UBound(cot) >= 2 Then mongDoi = cot(2) Else mongDoi = ""
+        If Len(nhom) > 0 And nhomDong <> nhom Then GoTo TiepTuc
+        dich = DichAnToan(en)
+        ok = KhopMongDoi(dich, mongDoi)
+        dem = dem + 1
+        If ok Then dat = dat + 1
+        tongN(nhomDong) = tongN(nhomDong) + 1
+        If ok Then datN(nhomDong) = datN(nhomDong) + 1
+        nRa = nRa + 1
+        ra(nRa) = IIf(ok, "PASS", "FAIL") & vbTab & nhomDong & vbTab & en & vbTab & dich & vbTab & mongDoi
+TiepTuc:
+    Next
+    For Each k In tongN.Keys
+        mTomTatKT = mTomTatKT & k & ": " & CLng(datN(k)) & "/" & tongN(k) & vbCrLf
+    Next
+    ra(0) = "# " & dat & "/" & dem & IIf(Len(nhom) > 0, " (nhom " & nhom & ")", "")
+    ReDim Preserve ra(0 To nRa)
+    GhiFileUtf8 thuMuc & TEN_FILE_KET_QUA, Join(ra, vbCrLf) & vbCrLf
+    ChayKiemTra = dat & "/" & dem
+Xong:
+    mIm = False
+    Exit Function
+Loi:
+    ChayKiemTra = "ERR: " & Err.Description
+    mIm = False
+End Function
+
+' Dich 1 cau; loi khi chay tra ve chuoi "#LOI: ..." de dong do FAIL thay vi dung ca bo kiem tra
+Private Function DichAnToan(ByVal en As String) As String
+    On Error GoTo Loi
+    DichAnToan = DichCau(en)
+    Exit Function
+Loi:
+    DichAnToan = "#LOI: " & Err.Description
+End Function
+
+' Ban dich khop 1 trong cac dap an (cach nhau |)
+Private Function KhopMongDoi(ByVal dich As String, ByVal mongDoi As String) As Boolean
+    Dim a() As String, i As Long
+    If Len(Trim$(mongDoi)) = 0 Then Exit Function
+    dich = ChuanKiemTra(dich)
+    a = Split(mongDoi, "|")
+    For i = 0 To UBound(a)
+        If ChuanKiemTra(a(i)) = dich Then KhopMongDoi = True: Exit Function
+    Next
+End Function
+
+Private Function ChuanKiemTra(ByVal s As String) As String
+    s = Replace(Replace(s, vbTab, " "), ChrW$(160), " ")
+    ChuanKiemTra = Trim$(GopKhoangTrang(s))
+End Function
+
+Private Function ThuMucTuDien() As String
+    Dim p As String
+    p = mDuongDan
+    If Len(p) = 0 Then p = DUONG_DAN_TU_DIEN
+    ThuMucTuDien = Left$(p, InStrRev(p, "\"))
+End Function
+
+Private Sub GhiFileUtf8(ByVal p As String, ByVal s As String)
+    Dim st As Object
+    Set st = CreateObject("ADODB.Stream")
+    st.Type = 2
+    st.Charset = "utf-8"
+    st.Open
+    st.WriteText s
+    st.SaveToFile p, 2   ' 2 = ghi de
+    st.Close
+End Sub
+
+'=====================================================================
 '                       TIEN ICH CHUOI
 '=====================================================================
 
@@ -1934,6 +2544,11 @@ End Function
 ' Hop thoai ho tro Unicode (MsgBox cua VBA khong hien duoc tieng Viet).
 Private Function HopThoai(ByVal noiDung As String, Optional ByVal kieu As Long = MB_ICONINFO) As Long
     Dim tieuDe As String
+    If mIm Then
+        ' Che do im lang: ghi len thanh trang thai thay vi mo hop thoai
+        Application.StatusBar = Left$(Replace(noiDung, vbCrLf, " "), 250)
+        Exit Function
+    End If
     tieuDe = VN("T\u1EEB \u0111i\u1EC3n Anh - Vi\u1EC7t")
     HopThoai = MessageBoxW(0, StrPtr(noiDung), StrPtr(tieuDe), kieu Or &H2000& Or &H10000)
 End Function

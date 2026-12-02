@@ -1,0 +1,23 @@
+# Mau cau (sentence patterns) cho DichVanBan. Sua xong chay NapLaiTuDien.
+# Lop tu:   @TEN<TAB>tu tu tu ...
+# Mau:      o1 o2 o3<TAB>ra1|ra2|ra3     (moi o 1 dau ra, cach nhau |)
+#   O khop: tu (nhieu tu cach nhau |, vd who|which) ; @TEN = 1 tu trong lop ; {N} {V} {A} {AUX} {PRON} ... = tu loai
+#   Them ^ truoc o dau = o do phai dung dau cau (^there @BE).
+#   Dau ra: chu tieng Viet = thay ban dich ; - = bo tu do ; = = giu ban dich hien tai
+# Quet trai -> phai; tai moi vi tri, mau dung truoc trong file duoc uu tien (viet mau cu the truoc).
+@BE	am is are was were be been being
+@NOI	say says said think thinks thought believe believes believed know knows knew show shows showed report reports reported claim claims claimed
+^there will be	sẽ có|-|-
+^there @BE	có|-
+@NOI that {N} {AUX}	=|rằng|=|=
+@NOI that {N} {V}	=|rằng|=|=
+@NOI that {PRON}	=|rằng|=
+{N} who|which	=|-
+{N} that {AUX}	=|-|=
+it @BE {A} to	điều|-|=|là
+as {A} as	-|=|như
+but also	mà còn|-
+@BE not used to	-|không|được dùng|để
+has|have|had been used to	đã|được dùng|-|để
+@BE used to	được dùng|-|để
+used to {V}	từng|-|=

@@ -35,16 +35,9 @@ being	v:đang là
 do	v:làm
 does	v:làm
 did	v:đã làm
-don't	v:không
-doesn't	v:không
-didn't	v:đã không
 can	v:có thể
-can't	v:không thể
-cannot	v:không thể
 could	v:có thể
-couldn't	v:không thể
 will	v:sẽ
-won't	v:sẽ không
 would	v:sẽ
 shall	v:sẽ
 should	v:nên
@@ -54,10 +47,6 @@ must	v:phải
 have	v:có
 has	v:có
 had	v:đã có
-isn't	v:không phải là
-aren't	v:không phải là
-wasn't	v:đã không
-weren't	v:đã không
 there	r:ở đó
 of	p:của
 for	p:cho
@@ -91,6 +80,7 @@ every	d:mọi
 all	d:tất cả
 no	d:không
 fast	a:nhanh|r:nhanh
+very good	a:rất tốt
 next	a:tiếp theo|r:tiếp theo
 more than	d:hơn
 built	q:xây dựng|n:sự xây dựng
@@ -101,3 +91,26 @@ headquartered	a:có trụ sở
 specialise	v:chuyên về
 specialising	v:chuyên về
 specializing	v:chuyên về
+# b:1 = dong tu bat loi: bi dong dich la "bi" (was cancelled -> bi huy) thay vi "duoc"
+cancel	v:hủy|u:1|b:1
+reject	v:từ chối|n:hàng loại|u:1|b:1
+kill	v:giết|u:1|b:1
+punish	v:trừng phạt|u:1|b:1
+steal	v:ăn cắp|u:1|b:1
+attack	n:tấn công|v:tấn công|u:1|b:1
+hack	v:xâm nhập|n:vụ xâm nhập|u:1|b:1
+ban	v:cấm|n:lệnh cấm|u:1|b:1
+lost	a:mất|v:mất|u:1|b:1
+lose	v:mất|u:1|b:1
+defeat	v:đánh bại|n:thất bại|u:1|b:1
+criticize	v:chỉ trích|u:1|b:1
+criticise	v:phê bình|b:1
+sue	v:kiện|u:1|b:1
+warn	v:cảnh báo|u:1|b:1
+destroy	v:phá hủy|u:1|b:1
+break	v:phá vỡ|n:giờ nghỉ|u:1|b:1
+infect	v:lây nhiễm|u:1|b:1
+dismiss	v:bác bỏ|u:1|b:1
+deny	v:phủ nhận|u:1|b:1
+rob	v:cướp|u:1|b:1
+postpone	v:hoãn lại|u:1|b:1
